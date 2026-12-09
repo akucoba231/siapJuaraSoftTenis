@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Program Latihan Soft Tenis Pada Atlet Usia 15 - 18 Tahun Menuju Kejuaraan Porprov Jawa Barat 2026 Dengan Pemanfaatan Googlesite</title>
+    <title>Penerapan Program Latihan Fisik pada Atlet Soft Tennis Usia 15 - 18 Tahun Menuju Kejuaraan Porprov Jawa Barat 2026 Dengan Pemanfaatan Googlesite</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <!-- Swiper CSS -->
@@ -1044,6 +1044,54 @@
             display: none;
         }
 
+        /* Overlay Sumber Video ala Siaran TV */
+        .video-player-frame {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .video-source-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: calc(100% - 24px);
+            padding: 5px 11px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.72);
+            color: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            pointer-events: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .video-source-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ef4444;
+            flex-shrink: 0;
+        }
+        @media (max-width: 576px) {
+            .video-source-overlay {
+                top: 8px;
+                left: 8px;
+                max-width: calc(100% - 16px);
+                font-size: 0.68rem;
+                padding: 4px 8px;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -1066,7 +1114,7 @@
                 <circle cx="18" cy="6" r="3" fill="var(--accent)"/>
             </svg>
             <div class="brand-text">
-                <span class="brand-title">MENUJU PORPROV 2026</span>
+                <span class="brand-title">KAJIAN PORPROV 2026</span>
                 <span class="brand-sub1">Portal Evaluasi & Manajemen Performa Atlet</span>
                 <span class="brand-sub2">Mengukur progres, meminimalkan cedera, memaksimalkan potensi juara</span>
             </div>
@@ -1090,7 +1138,7 @@
                     </div>
                 </div>
             </li>
-            <li class="nav-auth nav-pelatih" style="display: none;">
+            <li class="nav-pelatih" style="display: inline-block;">
                 <a data-target="dashboard-admin" style="cursor: pointer; display: flex; align-items: center; gap: 6px;">
                     <span>Admin</span>
                     <span id="badgeNotifEvaluasi" style="display:none; background:#ef4444; color:white; border-radius: 12px; padding:2px 7px; font-size:0.75rem; font-weight:bold; line-height:1;"></span>
@@ -1155,7 +1203,7 @@
                 </div>
                 <div class="hero-content">
                     <span class="hero-owner">Oleh: Dhani Rohyat, S. Pd</span>
-                    <h1>Program Latihan Soft Tenis Pada Atlet Usia 15 - 18 Tahun Menuju Kejuaraan Porprov Jawa Barat 2026 Dengan Pemanfaatan Googlesite</h1>
+                    <h1>Penerapan Program Latihan Fisik pada Atlet Soft Tennis Usia 15 - 18 Tahun Menuju Kejuaraan Porprov Jawa Barat 2026 Dengan Pemanfaatan Googlesite</h1>
                     <p>Mempersiapkan atlet muda menuju tingkat prestasi utama melalui program latihan terstruktur, analisis perkembangan, dan evaluasi berbasis data.</p>
                     <a onclick="navigateTo('materi')" class="btn">Mulai Belajar Materi</a>
                 </div>
@@ -2514,6 +2562,7 @@
     
     <script type="text/javascript" src="apiClient.js"></script>
     <script type="text/javascript" src="dataMateri.js"></script>
+    <script type="text/javascript" src="sumber_video.js"></script>
     <script type="text/javascript" src="dataAkun.js"></script>
     <script type="text/javascript" src="dataLatihan.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -2585,6 +2634,10 @@
                 const opVideo = document.getElementById('openingVideoPlayer');
                 if (opVideo) {
                     try { opVideo.pause(); } catch(e) {}
+                }
+                const mainVid = document.getElementById('customMainVideoPlayer');
+                if (mainVid) {
+                    try { mainVid.pause(); } catch(e) {}
                 }
                 const mainVidBox = document.getElementById('mainVideoContainer');
                 if (mainVidBox) {
@@ -2689,6 +2742,7 @@
             } else {
                 // Not logged in
                 navAuth.forEach(el => el.style.display = 'none');
+                navPelatih.forEach(el => el.style.display = 'inline-block');
                 navGuest.forEach(el => el.style.display = 'inline-block');
                 return null;
             }
@@ -2748,12 +2802,12 @@
         let pelatih = false;
         function renderProfil(id_atlet = null) {
             const loggedInUser = checkAuth();
-            if (!loggedInUser) return;
+            if (!loggedInUser && !id_atlet) return;
             
             let user = loggedInUser;
-            currentViewedAtletId = user.id_atlet;
+            currentViewedAtletId = user ? user.id_atlet : null;
             
-            if (id_atlet && loggedInUser.role === 'pelatih') {
+            if (id_atlet && (!loggedInUser || loggedInUser.role === 'pelatih')) {
                 user = dataAtlet.find(a => a.id_atlet === id_atlet);
                 if (!user) return;
                 currentViewedAtletId = user.id_atlet;
@@ -3418,28 +3472,46 @@
             return (match && match[2].length === 11) ? match[2] : null;
         }
 
-        function parseVideoData(videoProp) {
-            if (!videoProp) return null;
+        function parseVideoData(videoProp, idMateri = null) {
+            let parsed = null;
             if (typeof videoProp === 'string' && videoProp.trim() !== '') {
-                return { url: videoProp.trim(), owner: '', start: 0, end: null };
-            }
-            if (Array.isArray(videoProp) && videoProp.length > 0) {
-                return {
+                parsed = { url: videoProp.trim(), owner: '', start: 0, end: null };
+            } else if (Array.isArray(videoProp) && videoProp.length > 0) {
+                parsed = {
                     url: videoProp[0] || '',
                     owner: videoProp[1] || '',
                     start: typeof videoProp[2] === 'number' ? videoProp[2] : 0,
                     end: typeof videoProp[3] === 'number' ? videoProp[3] : null
                 };
-            }
-            if (typeof videoProp === 'object' && videoProp.url) {
-                return {
+            } else if (videoProp && typeof videoProp === 'object' && videoProp.url) {
+                parsed = {
                     url: videoProp.url,
                     owner: videoProp.owner || '',
                     start: typeof videoProp.start === 'number' ? videoProp.start : 0,
                     end: typeof videoProp.end === 'number' ? videoProp.end : null
                 };
             }
-            return null;
+
+            if (idMateri && typeof sumberVideo !== 'undefined' && Array.isArray(sumberVideo)) {
+                const sumberEntry = sumberVideo.find(s => s.id_materi === idMateri);
+                if (sumberEntry) {
+                    if (!parsed) {
+                        parsed = { url: '', owner: '', start: 0, end: null };
+                    }
+                    if (sumberEntry.url_video) {
+                        parsed.url = sumberEntry.url_video;
+                    }
+                    if (sumberEntry.sumber) {
+                        parsed.sumber = sumberEntry.sumber;
+                        if (!parsed.owner) parsed.owner = sumberEntry.sumber;
+                    }
+                    if (sumberEntry.keterangan) {
+                        parsed.keterangan = sumberEntry.keterangan;
+                    }
+                }
+            }
+
+            return (parsed && parsed.url) ? parsed : null;
         }
 
         function setupMateriVideoPlayer(videoData) {
@@ -3452,6 +3524,10 @@
             if (!openingVideo || !mainContainer) return;
 
             let isTransitioned = false;
+            const teksSumber = videoData.sumber || videoData.owner || '';
+            const overlayHtml = teksSumber
+                ? `<div class="video-source-overlay"><span class="video-source-dot"></span><span>Sumber: ${teksSumber}</span></div>`
+                : '';
 
             function switchToMainVideo() {
                 if (isTransitioned) return;
@@ -3474,7 +3550,7 @@
                     ytSrc += `&cc_load_policy=1&cc_lang_pref=id&hl=id`;
 
                     mainContainer.innerHTML = `
-                        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: 12px; background: #000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                        <div class="video-player-frame" style="position: relative; padding-bottom: 56.25%; height: 0; max-width: 100%;">
                             <iframe 
                                 src="${ytSrc}" 
                                 title="YouTube video player"
@@ -3484,43 +3560,53 @@
                                 referrerpolicy="strict-origin-when-cross-origin"
                                 allowfullscreen>
                             </iframe>
+                            ${overlayHtml}
                         </div>
                     `;
 
-                    if (videoData.owner && creditText) {
+                    if (teksSumber && creditText) {
                         creditText.style.display = 'block';
-                        creditText.innerHTML = `<i>Sumber / Pemilik Video: ${videoData.owner}</i>`;
+                        creditText.innerHTML = `<i>Sumber / Pemilik Video: ${teksSumber}</i>`;
                     }
                 } else {
-                    // Non-YouTube video (MP4 lokal / direct link)
+                    // Video lokal (MP4 / direct link) dengan kontrol penuh & overlay sumber
                     let videoSrc = videoData.url;
-                    if (videoData.start && videoData.end) {
-                        videoSrc += `#t=${videoData.start},${videoData.end}`;
-                    } else if (videoData.start) {
+                    if (videoData.start) {
                         videoSrc += `#t=${videoData.start}`;
                     }
 
                     mainContainer.innerHTML = `
-                        <div style="border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                        <div class="video-player-frame">
                             <video id="customMainVideoPlayer" playsinline controls autoplay width="100%" style="display: block; max-height: 420px; margin: 0 auto;">
                                 <source src="${videoSrc}" type="video/mp4">
                                 Browser Anda tidak mendukung video HTML5.
                             </video>
+                            ${overlayHtml}
                         </div>
                     `;
 
                     const customVideo = document.getElementById('customMainVideoPlayer');
-                    if (customVideo && videoData.end && !videoSrc.includes('#t=')) {
-                        customVideo.addEventListener('timeupdate', function() {
-                            if (customVideo.currentTime >= videoData.end) {
-                                customVideo.pause();
-                            }
-                        });
+                    if (customVideo) {
+                        if (videoData.start) {
+                            customVideo.addEventListener('loadedmetadata', function() {
+                                if (customVideo.currentTime < videoData.start) {
+                                    customVideo.currentTime = videoData.start;
+                                }
+                            }, { once: true });
+                        }
+                        if (videoData.end) {
+                            customVideo.addEventListener('timeupdate', function() {
+                                if (customVideo.currentTime >= videoData.end) {
+                                    customVideo.currentTime = videoData.start || 0;
+                                    customVideo.play().catch(() => {});
+                                }
+                            });
+                        }
                     }
 
-                    if (videoData.owner && creditText) {
+                    if (teksSumber && creditText) {
                         creditText.style.display = 'block';
-                        creditText.innerHTML = `<i>Sumber / Pemilik Video: ${videoData.owner}</i>`;
+                        creditText.innerHTML = `<i>Sumber / Pemilik Video: ${teksSumber}</i>`;
                     }
                 }
             }
@@ -3647,7 +3733,7 @@
                 finalFoto = `./new_assets/${foto.join('.')}_3d.png`;
             }
             
-            const videoData = parseVideoData(materi.video);
+            const videoData = parseVideoData(materi.video, id);
             let videoSectionHtml = '';
 
             if (videoData && videoData.url) {
@@ -3686,7 +3772,7 @@
 
                 ${videoSectionHtml}
                 
-                <div class="media-placeholder" style="${materi.video ? 'display: none;' : ''}">
+                <div class="media-placeholder" style="${videoData && videoData.url ? 'display: none;' : ''}">
                     <!--${materi.foto ? 'Foto tersedia' : 'Foto ilustrasi (Belum Tersedia)'}-->
                     <img style="height: 100%;" src="${finalFoto}" alt="gambar ilustrasi" />
                 </div>
@@ -3723,7 +3809,7 @@
                 minutesEl.innerText = "00";
                 secondsEl.innerText = "00";
                 const label = document.getElementById('countdownTargetLabel');
-                if (label) label.innerText = "Porprov Jabar 2026 Sedang Berlangsung!";
+                if (label) label.innerText = "Porprov Jabar 2026 Telah Dilaksanakan!";
                 const dashCountdownEl = document.getElementById('dashCountdown');
                 if (dashCountdownEl) dashCountdownEl.innerText = "0";
                 return;
