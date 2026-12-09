@@ -71,10 +71,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/L2JPGbtqWFg?si=SUVwYUdx9Hd-Qklo",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      48,
-      97
+      "video/3_bab0-1.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -98,10 +96,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/L2JPGbtqWFg?si=SUVwYUdx9Hd-Qklo",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      97,
-      137
+      "video/3_bab0-2.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -127,10 +123,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/L2JPGbtqWFg?si=SUVwYUdx9Hd-Qklo",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      137,
-      242
+      "video/3_bab0-3.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -155,10 +149,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/L2JPGbtqWFg?si=SUVwYUdx9Hd-Qklo",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      243,
-      405
+      "video/3_bab0-4.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -181,10 +173,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/_Z4zgJ4D-g8",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      17,
-      70
+      "video/4_bab0-5.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -208,10 +198,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/_Z4zgJ4D-g8",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      147,
-      408
+      "video/4_bab0-6.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -234,10 +222,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/_Z4zgJ4D-g8",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      408,
-      575
+      "video/4_bab0-7.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -262,10 +248,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/_Z4zgJ4D-g8",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      578,
-      691
+      "video/4_bab0-8.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   },
   {
@@ -293,10 +277,8 @@ let bab_0 = [
     },
     "foto": "",
     "video": [
-      "https://youtu.be/_Z4zgJ4D-g8",
-      "대한정구협회 - @KoreaSoftTennisAssociaiton",
-      692,
-      1000
+      "video/4_bab0-9.mp4",
+      "대한정구협회 - @KoreaSoftTennisAssociaiton"
     ]
   }
 ];
