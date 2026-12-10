@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="programLatihan.css" />
     <script src="https://cdn.jsdelivr.net/npm/fuse.js/dist/fuse.min.js"></script>
     
     
@@ -198,6 +199,8 @@
         .close-modal:hover { background: #e2e8f0; color: #ef4444; }
         .modal-body { line-height: 1.7; max-height: 70vh; overflow-y: auto; padding-right: 0.5rem;}
         .modal-body p { margin-bottom: 0.8rem; font-size: 1.05rem;}
+        .modal-body ul { margin-bottom: 0.8rem; padding-left: 1.4rem; }
+        .modal-body ul li { margin-bottom: 0.35rem; font-size: 1.05rem; }
         .modal-body strong { color: var(--secondary); }
 
         /* Form Edit Profile */
@@ -1126,6 +1129,7 @@
             <li><a data-target="beranda" class="active">Beranda</a></li>
             <li><a id="materi-menu" data-target="materi">Materi</a></li>
             <li><a data-target="jadwal">Jadwal</a></li>
+            <li><a data-target="program-latihan">Program Latihan</a></li>
             <li><a data-target="dokumentasi" class="">Dokumentasi</a></li>
             
             <!-- Elemen ini hanya muncul jika SUDAH LOGIN -->
@@ -1412,6 +1416,14 @@
                     </table>
                 </div>
             </div>
+        </div>
+        <!-- PROGRAM LATIHAN FULL SECTION -->
+        <div id="program-latihan" class="section">
+            <div class="breadcrumb">
+                <button class="btn-back" onclick="goBackSPA()">&#8592; Kembali</button>
+                <span class="breadcrumb-text">Program Latihan</span>
+            </div>
+            <div id="program-latihan-root"></div>
         </div>
         <!-- LATIHAN FULL SECTION -->
         <div id="latihan" class="section">
@@ -2566,7 +2578,8 @@
     <script type="text/javascript" src="dataAkun.js"></script>
     <script type="text/javascript" src="dataLatihan.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script type="text/javascript" src="ekstraksi_jadwal-3.js"></script>
+    <script type="text/javascript" src="ekstraksi_jadwal-program_latihan.js"></script>
+    <script type="text/javascript" src="programLatihan.js"></script>
     <script type="text/javascript" src="periodesasiLogic.js"></script>
     <script>
         // --- GLOBAL LOADER ---
@@ -2624,6 +2637,14 @@
             // Render grafik if target is grafik-riwayat
             if (targetId === 'grafik-riwayat' && typeof renderGrafikRiwayat === 'function') {
                 renderGrafikRiwayat();
+            }
+
+            // Pastikan modul Program Latihan ter-render saat dibuka
+            if (targetId === 'program-latihan' && typeof ProgramLatihanModule !== 'undefined') {
+                const plRoot = document.getElementById('program-latihan-root');
+                if (plRoot && !plRoot.innerHTML.trim()) {
+                    ProgramLatihanModule.init('program-latihan-root');
+                }
             }
 
             // Auto close mobile menu
@@ -3230,6 +3251,23 @@
                 const dateObj = new Date(dateKey);
                 const formattedDate = `${data.hari}, ${dateObj.getDate()} ${monthNames[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
 
+                const penunjangItems = (data.latihan || '')
+                    .split('|')
+                    .map(item => item.trim())
+                    .filter(Boolean);
+
+                const penunjangHtml = penunjangItems.length > 0
+                    ? `<ul>${penunjangItems.map(item => `<li>${item}</li>`).join('')}</ul>`
+                    : `<p>-</p>`;
+
+                const utamaItems = (data.utama || '')
+                    .split('|')
+                    .map(item => item.trim())
+                    .filter(Boolean);
+                const utamaHtml = utamaItems.length > 0
+                    ? `<ul>${utamaItems.map(item => `<li>${item}</li>`).join('')}</ul>`
+                    : `<p>-</p>`;
+
                 document.getElementById('modalTitle').innerText = "Rincian Jadwal Latihan";
                 document.getElementById('modalBody').innerHTML = `
                     <p><strong>Tanggal:</strong> ${formattedDate}</p>
@@ -3237,8 +3275,9 @@
                     <p><strong>Tempat:</strong> ${data.tempat}</p>
                     <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
                     <p><strong>Pemanasan:</strong><br/>${data.pemanasan}</p>
-                    <p><strong>Latihan Penunjang/Fisik:</strong><br/>${data.latihan}</p>
-                    <p><strong>Latihan Utama:</strong><br/>${data.utama}</p>
+                    <p><strong>Latihan Penunjang/Fisik:</strong><br/>${penunjangHtml}</p>
+                    <p style="margin-bottom: 0.35rem;"><strong>Latihan Utama:</strong></p>
+                    ${utamaHtml}
                     <p><strong>Simulasi / Game:</strong><br/>${data.simulasi}</p>
                     <p><strong>Evaluasi & Pendinginan:</strong><br/>${data.evaluasi}</p>
                 `;
