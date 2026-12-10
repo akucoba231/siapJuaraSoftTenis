@@ -8,15 +8,17 @@ function renderPeriodesasiTable() {
     const tableBody = document.getElementById('periodesasiTableBody');
     if(!tableBody || typeof dataJadwal === 'undefined') return;
 
-    // Inject Porprov TC data into schedule for accurate UI matching if not exists
+    // Inject Porprov main event dates (1 - 7 November 2026, 1 minggu penuh)
     let dataJadwalPeriodesasi = JSON.parse(JSON.stringify(dataJadwal)); // Clone to avoid side-effects
-    if(!dataJadwalPeriodesasi.find(j => j.tanggal === "2026-11-07")) {
-        // Insert dummy dates for Porprov in November
-        for(let i=7; i<=20; i++) {
+    const hariPorprov = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    for (let i = 1; i <= 7; i++) {
+        const tglPorprov = "2026-11-" + (i < 10 ? "0" + i : i);
+        if (!dataJadwalPeriodesasi.find(j => j.tanggal === tglPorprov)) {
+            const dObj = new Date(tglPorprov + "T00:00:00");
             dataJadwalPeriodesasi.push({
                 "no": 999,
-                "tanggal": "2026-11-" + (i < 10 ? "0" + i : i),
-                "hari": "-",
+                "tanggal": tglPorprov,
+                "hari": hariPorprov[dObj.getDay()],
                 "sesi": "08:00 - 18:00",
                 "latihan": "Porprov Jabar",
                 "utama": "Porprov Jabar 2026",
@@ -25,9 +27,9 @@ function renderPeriodesasiTable() {
                 "tempat": "Venue Porprov Jabar"
             });
         }
-        // Sort ascending by date
-        dataJadwalPeriodesasi.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
     }
+    // Sort ascending by date
+    dataJadwalPeriodesasi.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
 
     const groupedByMonth = {};
     dataJadwalPeriodesasi.forEach(item => {
@@ -121,7 +123,7 @@ function renderPeriodesasiTable() {
         else if(m === 9) { p.sub="Specific Prep (SP)"; p.str="Power Endurance"; p.end="Specific Tennis"; p.spd="Specific Agility"; p.tech="Simulasi Ganda/Tunggal"; p.nut="High Carbo"; p.peaking = 3; }
         else if(m === 10) { p.sub="Pre-Competition"; p.str="Maintenance"; p.end="Maintenance"; p.spd="Maintenance"; p.tech="Spesialisasi"; p.nut="High Carbo"; p.peaking = 2; }
         else if(m === 11) { 
-            if(day >= 7 && day <= 20) {
+            if(day >= 1 && day <= 7) {
                 p.phase="COMPETITION"; p.sub="Main Comp"; p.str="Peak"; p.end="Match"; p.spd="Match Agility"; p.tech="Match Play"; p.nut="High Carbo/Recovery"; p.peaking = 1;
             } else {
                 p.sub="Pre-Competition"; p.str="Tapering/Peak Power"; p.end="Tapering"; p.spd="Peak Agility"; p.tech="Match Strategy"; p.nut="High Carbo"; p.peaking = 2;
