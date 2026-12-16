@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penerapan Program Latihan Fisik pada Atlet Soft Tennis Usia 15 - 18 Tahun Menuju Kejuaraan Porprov Jawa Barat 2026 Dengan Pemanfaatan Googlesite</title>
+    <title>Penerapan Program Latihan Fisik Soft Tennis pada Atlet Porprov Jawa Barat 2026 dengan Pemanfaatan Googlesite</title>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <!-- Swiper CSS -->
@@ -59,8 +59,8 @@
         .brand-sub1 { font-size: 0.8rem; font-weight: 600; color: var(--primary); }
         .brand-sub2 { font-size: 0.7rem; color: var(--text-light); font-weight: 400; }
         
-        .nav-links { list-style: none; display: flex; gap: 2rem; align-items: center; }
-        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; transition: var(--transition); cursor: pointer; padding: 0.5rem 0; border-bottom: 2px solid transparent; }
+        .nav-links { list-style: none; display: flex; gap: 1.15rem; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; font-size: 0.92rem; white-space: nowrap; transition: var(--transition); cursor: pointer; padding: 0.5rem 0; border-bottom: 2px solid transparent; }
         .nav-links a:hover, .nav-links a.active { color: #0284c7; border-bottom-color: #0284c7; }
         .nav-links a.btn-login { background: #0284c7; color: white; padding: 0.5rem 1.5rem; border-radius: 50px; border: none; }
         .nav-links a.btn-login:hover { background: #0369a1; color: white; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3); }
@@ -70,12 +70,12 @@
         .dropdown > a { display: flex; align-items: center; gap: 0.3rem; }
         .dropdown-content { 
             display: none; position: absolute; top: 100%; left: 0; background: var(--bg-card); 
-            min-width: 180px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-radius: 8px; z-index: 1001;
+            min-width: 195px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-radius: 8px; z-index: 1001;
             padding: 0.5rem 0; flex-direction: column; overflow: hidden;
         }
-        .dropdown:hover .dropdown-content { display: flex; }
-        .dropdown-content a { padding: 0.8rem 1.2rem; color: var(--text-dark); border-bottom: none !important; width: 100%; }
-        .dropdown-content a:hover { background: #f1f5f9; color: #0284c7; }
+        .dropdown:hover .dropdown-content, .dropdown.active .dropdown-content { display: flex; }
+        .dropdown-content a { padding: 0.75rem 1.2rem; color: var(--text-dark); border-bottom: none !important; width: 100%; }
+        .dropdown-content a:hover, .dropdown-content a.active { background: #f1f5f9; color: #0284c7; }
 
         .hamburger { display: none; cursor: pointer; border: none; background: transparent; }
         .hamburger svg { width: 32px; height: 32px; fill: var(--text-dark); }
@@ -169,6 +169,10 @@
         .training-badge:hover { background: #bae6fd; transform: scale(1.03); }
         .training-badge.special { background: #dcfce7; color: #16a34a; border-color: #bbf7d0;}
         .training-badge.special:hover { background: #bbf7d0; }
+        .training-badge.competition { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+        .training-badge.competition:hover { background: #fed7aa; }
+        .training-badge.trial { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+        .training-badge.trial:hover { background: #e9d5ff; }
 
         /* Custom Notification */
         #notification-container {
@@ -182,6 +186,7 @@
             animation: slideDown 0.3s ease-out forwards;
         }
         .notification-box.error { background: #ef4444; }
+        body:not(.is-coach) [data-coach-only] { display: none !important; }
         .notification-content { font-size: 0.95rem; font-weight: 500; color: white; margin-right: 15px; line-height: 1.4; flex: 1; }
         .notif-btn { background: rgba(255,255,255,0.2); border: none; padding: 6px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; color: white; transition: 0.2s; font-size: 0.85rem; }
         .notif-btn:hover { background: rgba(255,255,255,0.3); }
@@ -445,9 +450,136 @@
             padding:  0.8% 3.2%;
         }
 
-        /* Penanda fokus periodesasi skala lokal (Domestic) */
+        /* Penanda fokus periodesasi & Matriks Master Periodisasi */
         .bg-primary-local {
             background-color: #0d6efd !important;
+        }
+        #beranda.section,
+        #jadwal.section {
+            max-width: 1180px;
+        }
+        .pm-subtitle {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e4675;
+            letter-spacing: 0.3px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+        .pm-table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 2rem;
+            background: #ffffff;
+        }
+        .pm-table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 960px;
+            font-size: 0.8rem;
+            line-height: 1.35;
+            text-align: center;
+            color: #1f2937;
+        }
+        .pm-table th, .pm-table td {
+            border: 1px solid #cbd5e1;
+            padding: 0.5rem 0.55rem;
+            vertical-align: middle;
+        }
+        .pm-table thead th {
+            background: #1e4675;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 0.65rem 0.5rem;
+        }
+        .pm-table thead th small {
+            display: block;
+            font-weight: 500;
+            opacity: 0.92;
+            font-size: 0.72rem;
+            margin-top: 2px;
+        }
+        .pm-table td.pm-cat {
+            background: #dbe7f5;
+            color: #1e3a5f;
+            font-weight: 700;
+            text-align: left;
+            vertical-align: top;
+            width: 105px;
+        }
+        .pm-table td.pm-param {
+            background: #eef4fb;
+            color: #1e3a5f;
+            font-weight: 600;
+            text-align: left;
+            width: 135px;
+            white-space: nowrap;
+        }
+        .pm-table td.pm-col-kejuprov {
+            background: #fef6d8;
+        }
+        .pm-table td.pm-col-meso6 {
+            background: #e6f4ea;
+        }
+        .pm-table td.pm-col-porprov {
+            background: #fde6d4;
+        }
+        .pm-table td.pm-bold {
+            font-weight: 700;
+        }
+        .pm-charts-section {
+            margin-top: 2rem;
+            padding-top: 1.75rem;
+            border-top: 2px solid #e2e8f0;
+        }
+        .pm-chart-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .pm-chart-title {
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #1e4675;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+        .pm-chart-box {
+            position: relative;
+            width: 100%;
+            height: 250px;
+        }
+        .pm-notes {
+            margin-top: 1.25rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #1e4675;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            text-align: left;
+        }
+        .pm-notes ul {
+            margin: 0;
+            padding-left: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .pm-notes li {
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #1f2937;
+        }
+        .pm-notes strong {
+            color: #1e3a8a;
         }
 
         /* Widget Sub-Navbar Countdown Porprov */
@@ -1127,9 +1259,35 @@
         </button>
         <ul class="nav-links" id="nav-links">
             <li><a data-target="beranda" class="active">Beranda</a></li>
-            <li><a id="materi-menu" data-target="materi">Materi</a></li>
-            <li><a data-target="jadwal">Jadwal</a></li>
-            <li><a data-target="program-latihan">Program Latihan</a></li>
+            <li style="display: none;"><a id="materi-menu" data-target="materi">Materi</a></li>
+            <li>
+                <div class="dropdown" onclick="toggleDropdown(this)">
+                    <a style="cursor: pointer;">Materi &amp; Latihan &#9662;</a>
+                    <div class="dropdown-content">
+                        <a id="teknik-dasar-menu" data-target="materi">Materi Pembelajaran</a>
+                        <a data-target="variasi-latihan">Variasi Latihan</a>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="dropdown" onclick="toggleDropdown(this)">
+                    <a style="cursor: pointer;">Program &amp; Jadwal &#9662;</a>
+                    <div class="dropdown-content">
+                        <a data-target="periodesasi">Periodesasi</a>
+                        <a data-target="jadwal">Jadwal</a>
+                        <a data-target="program-latihan">Program Latihan</a>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div class="dropdown" onclick="toggleDropdown(this)">
+                    <a style="cursor: pointer;">Manajemen Atlet &#9662;</a>
+                    <div class="dropdown-content">
+                        <a data-target="manajemen-atlet">Daftar &amp; Profil Atlet</a>
+                        <a data-target="manajemen-nilai">Penilaian &amp; Evaluasi Atlet</a>
+                    </div>
+                </div>
+            </li>
             <li><a data-target="dokumentasi" class="">Dokumentasi</a></li>
             
             <!-- Elemen ini hanya muncul jika SUDAH LOGIN -->
@@ -1142,7 +1300,8 @@
                     </div>
                 </div>
             </li>
-            <li class="nav-pelatih" style="display: inline-block;">
+            <!-- Menu Admin disembunyikan (tidak relevan pada alur utama saat ini) -->
+            <li class="nav-pelatih" style="display: none;">
                 <a data-target="dashboard-admin" style="cursor: pointer; display: flex; align-items: center; gap: 6px;">
                     <span>Admin</span>
                     <span id="badgeNotifEvaluasi" style="display:none; background:#ef4444; color:white; border-radius: 12px; padding:2px 7px; font-size:0.75rem; font-weight:bold; line-height:1;"></span>
@@ -1207,7 +1366,7 @@
                 </div>
                 <div class="hero-content">
                     <span class="hero-owner">Oleh: Dhani Rohyat, S. Pd</span>
-                    <h1>Penerapan Program Latihan Fisik pada Atlet Soft Tennis Usia 15 - 18 Tahun Menuju Kejuaraan Porprov Jawa Barat 2026 Dengan Pemanfaatan Googlesite</h1>
+                    <h1>Penerapan Program Latihan Fisik Soft Tennis pada Atlet Porprov Jawa Barat 2026 dengan Pemanfaatan Googlesite</h1>
                     <p>Mempersiapkan atlet muda menuju tingkat prestasi utama melalui program latihan terstruktur, analisis perkembangan, dan evaluasi berbasis data.</p>
                     <a onclick="navigateTo('materi')" class="btn">Mulai Belajar Materi</a>
                 </div>
@@ -1219,7 +1378,7 @@
                 <p style="color: var(--text-light); text-align: center; max-width: 650px; margin: 0 auto 2.5rem auto;">
                     Platform digital terpadu pembinaan dan pelatihan Soft Tennis untuk mendukung peningkatan performa dan kesiapan atlet menuju Porprov Jawa Barat 2026.
                 </p>
-                <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 850px; margin: 0 auto;">
+                <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 100%; margin: 0 auto;">
                     <!-- Fitur 1 -->
                     <div style="background: var(--bg-body); border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.25rem 1.5rem; transition: var(--transition); display: flex; align-items: flex-start; gap: 1.25rem; cursor: pointer;" onclick="navigateTo('materi')">
                         <div style="width: 50px; height: 50px; min-width: 50px; border-radius: 12px; background: rgba(6, 95, 70, 0.12); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
@@ -1263,7 +1422,7 @@
                                 <span style="font-size: 0.75rem; font-weight: 700; color: #b45309; background: rgba(245, 158, 11, 0.1); padding: 3px 10px; border-radius: 20px;">Fitur 3</span>
                             </div>
                             <p style="color: var(--text-light); font-size: 0.95rem; line-height: 1.5; margin: 0;">
-                                Menyajikan jadwal latihan atlet secara menyeluruh yang terintegrasi dengan kalender interaktif dan tabel periodesasi makrosiklus.
+                                Menyajikan jadwal latihan atlet secara menyeluruh melalui kalender interaktif lengkap dengan slot Sesi Pagi &amp; Sore serta rincian materi harian.
                             </p>
                         </div>
                     </div>
@@ -1311,8 +1470,9 @@
                     <p style="color: var(--text-light); padding: 1.5rem;">Memuat jadwal terdekat...</p>
                 </div>
 
-                <div style="margin-top: 0.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem;">
-                    <a onclick="navigateTo('jadwal')" class="btn" style="display: inline-block;">Lihat Jadwal Lengkap & Periodesasi &rarr;</a>
+                <div style="margin-top: 0.5rem; border-top: 1px solid #f1f5f9; padding-top: 1.5rem; display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <a id="btnLihatKalenderTerdekat" data-tanggal="" onclick="openJadwalAtDate(this.dataset.tanggal)" class="btn" style="display: inline-block;">Lihat Kalender Jadwal &rarr;</a>
+                    <a onclick="navigateTo('periodesasi')" class="btn" style="display: inline-block; background-color: var(--secondary);">Lihat Matriks Periodesasi &rarr;</a>
                 </div>
             </div>
 
@@ -1337,7 +1497,7 @@
 
         <!-- MATERI LEVEL 1 (Daftar Bab) -->
         <div id="materi" class="section">
-            <h2 class="section-title">Materi Pembinaan</h2>
+            <h2 class="section-title">Materi Pembelajaran Soft Tennis</h2>
             
             <!-- SEARCH BAR MATERI -->
             <div class="search-container" style="position: relative; max-width: 800px; margin: 0 auto 2rem auto;">
@@ -1383,7 +1543,32 @@
             </div>
         </div>
 
-        <!-- JADWAL FULL SECTION -->
+        <!-- PERIODESASI FULL SECTION (MANDIRI) -->
+        <div id="periodesasi" class="section">
+            <div class="breadcrumb">
+                <button class="btn-back" onclick="goBackSPA()">&#8592; Kembali</button>
+                <span class="breadcrumb-text">Periodesasi Latihan</span>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <h2 class="section-title" style="margin-bottom: 0.5rem;">Periodesasi Soft Tenis (20 Desember 2025 – Desember 2026)</h2>
+                <div class="pm-subtitle">MATRIKS MASTER PERIODISASI SOFT TENIS TAHUN 2026 &mdash; 3 FASE PEMBIMBING (PERSIAPAN, KOMPETISI, TRANSISI)</div>
+                <div id="periodesasiMacroStrip" class="pm-macro-strip"></div>
+                <div class="pm-table-wrap">
+                    <table id="periodesasiTable" class="pm-table">
+                        <thead id="periodesasiTableHead"></thead>
+                        <tbody id="periodesasiTableBody">
+                            <!-- Diisi oleh periodesasiLogic.js -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="periodesasiChartsWrapper" class="pm-charts-section">
+                    <!-- Grafik & Catatan diisi oleh periodesasiLogic.js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- JADWAL FULL SECTION (MANDIRI) -->
         <div id="jadwal" class="section">
             <div class="breadcrumb">
                 <button class="btn-back" onclick="goBackSPA()">&#8592; Kembali</button>
@@ -1391,9 +1576,39 @@
             </div>
 
             <div class="card">
-                <h2 class="section-title" style="margin-bottom: 1rem;">Kalender Lengkap</h2>
-                <p style="color: var(--text-light); text-align: center; max-width: 600px; margin: 0 auto 2rem auto;">Tampilan kalender jadwal lengkap untuk mengetahui seluruh agenda latihan.</p>
+                <h2 class="section-title" style="margin-bottom: 0.75rem;">Kalender Lengkap (Des 2025 – Des 2026)</h2>
+                <p style="color: var(--text-light); text-align: center; max-width: 660px; margin: 0 auto 1.25rem auto;">Klik badge tanggal untuk melihat detail Sesi Pagi &amp; Sore serta variasi latihan fisiknya.</p>
+
+                <div class="cal-legend">
+                    <span><i class="cal-dot training"></i> Latihan Rutin (Sen/Rab/Sab)</span>
+                    <span><i class="cal-dot intensive"></i> TC Harian (1–10 Feb)</span>
+                    <span><i class="cal-dot testing"></i> Tes Berkala (Bleep Test)</span>
+                    <span><i class="cal-dot trial"></i> Uji Coba (11 Okt)</span>
+                    <span><i class="cal-dot competition"></i> Kejuprov / PORPROV</span>
+                    <span><i class="cal-dot transition"></i> Fase Transisi (Nov–Des)</span>
+                </div>
                 
+                <div style="display: flex; justify-content: center; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
+                    <select id="calFilterMonth" onchange="applyCalendarFilter()" style="padding: 0.45rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; background: #fff; color: var(--text-dark);">
+                        <option value="0">Januari</option>
+                        <option value="1">Februari</option>
+                        <option value="2">Maret</option>
+                        <option value="3">April</option>
+                        <option value="4">Mei</option>
+                        <option value="5">Juni</option>
+                        <option value="6">Juli</option>
+                        <option value="7">Agustus</option>
+                        <option value="8">September</option>
+                        <option value="9">Oktober</option>
+                        <option value="10">November</option>
+                        <option value="11" selected>Desember</option>
+                    </select>
+                    <select id="calFilterYear" onchange="applyCalendarFilter()" style="padding: 0.45rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; background: #fff; color: var(--text-dark);">
+                        <option value="2025" selected>2025</option>
+                        <option value="2026">2026</option>
+                    </select>
+                </div>
+
                 <div class="calendar-wrapper">
                     <div class="calendar-nav">
                         <button id="prevMonth" onclick="changeMonth(-1)">&#8592; Sebelumnya</button>
@@ -1405,25 +1620,24 @@
                     </div>
                 </div>
             </div>
-
-            <div class="card" style="margin-bottom: 2rem;">
-                <h2 class="section-title" style="margin-bottom: 1rem;">Periodesasi Soft Tenis (Juni - November 2026)</h2>
-                <div style="overflow-x: auto; margin-bottom: 1rem;">
-                    <table id="periodesasiTable" border="1" cellpadding="3" style="border-collapse: collapse; text-align: center; white-space: nowrap; width: 100%; font-size: 0.85rem; border-color: #ddd; zoom: 0.8;">
-                        <tbody id="periodesasiTableBody">
-                            <!-- Diisi oleh JS -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
-        <!-- PROGRAM LATIHAN FULL SECTION -->
+
+        <!-- PROGRAM LATIHAN FULL SECTION (MANDIRI) -->
         <div id="program-latihan" class="section">
             <div class="breadcrumb">
                 <button class="btn-back" onclick="goBackSPA()">&#8592; Kembali</button>
                 <span class="breadcrumb-text">Program Latihan</span>
             </div>
             <div id="program-latihan-root"></div>
+        </div>
+
+        <!-- VARIASI LATIHAN FULL SECTION (MANDIRI) -->
+        <div id="variasi-latihan" class="section">
+            <div class="breadcrumb">
+                <button class="btn-back" onclick="goBackSPA()">&#8592; Kembali</button>
+                <span class="breadcrumb-text">Variasi Latihan Fisik</span>
+            </div>
+            <div id="variasi-latihan-root"></div>
         </div>
         <!-- LATIHAN FULL SECTION -->
         <div id="latihan" class="section">
@@ -1524,9 +1738,44 @@
 
         <!-- DOKUMENTASI FULL SECTION (DUMMY) -->
         <div id="dokumentasi" class="section">
-            <div class="card" style="min-height: 400px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                <h2 class="section-title" style="margin-bottom: 1rem;">Dokumentasi Latihan</h2>
-                <p style="color: var(--text-light); text-align: center; max-width: 600px;">Halaman ini akan menampilkan seluruh arsip foto dan video latihan yang bisa diakses penuh oleh Pelatih dan dilihat oleh Publik/Atlet.</p>
+            <h2 class="section-title" style="margin-bottom: 1.25rem;">Dokumentasi Perkembangan Atlet</h2>
+
+            <!-- Baris Navigasi Cepat Nama Atlet (Disembunyikan) -->
+            <div id="dokCarouselChips" style="display: none; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem;"></div>
+
+            <!-- Card Carousel Atlet Aktif -->
+            <div class="card" id="dokCarouselCard" style="padding: 1.5rem;">
+                <div id="dokAtletProfil" style="margin-bottom: 1.5rem;"></div>
+
+                <div style="border-top: 1px solid #e2e8f0; padding-top: 1.25rem;">
+                    <h3 style="margin: 0 0 0.3rem 0; color: var(--text-dark); text-align: center; font-size: 1.1rem;">
+                        Grafik Perkembangan 6 Aspek Fisik Pembimbing
+                    </h3>
+                    <p style="text-align: center; color: var(--text-light); font-size: 0.84rem; margin: 0 0 1rem 0;">
+                        Kelincahan, Daya Tahan, Kecepatan, Fleksibilitas, Daya Ledak, dan Kekuatan (Des 2025 – Okt 2026).
+                    </p>
+                    <div style="width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem;">
+                        <div id="dokAspekChartInner" style="position: relative; height: 340px; min-width: 540px; width: 100%;">
+                            <canvas id="chartDokumentasiAspek"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi Carousel di Bawah Card Atlet -->
+            <div id="dokCarouselNav" style="display: flex; justify-content: center; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.25rem;">
+                <button type="button" class="sb-btn sb-btn-outline" style="padding: 0.6rem 1.2rem; font-weight: 600;" onclick="stepDokumentasiCarousel(-1)">
+                    &#8592; Sebelumnya
+                </button>
+                <span id="dokCarouselCounter" style="font-size: 0.9rem; font-weight: 700; color: var(--text-dark); padding: 0.5rem 1rem; background: #f1f5f9; border-radius: 999px; white-space: nowrap;">
+                    Atlet 1 / 7
+                </span>
+                <button type="button" class="sb-btn sb-btn-outline" style="padding: 0.6rem 1.2rem; font-weight: 600;" onclick="stepDokumentasiCarousel(1)">
+                    Berikutnya &#8594;
+                </button>
+                <button type="button" id="btnToggleDokAuto" class="sb-btn sb-btn-outline" style="padding: 0.6rem 1.1rem; font-weight: 600; border-color: #0284c7; color: #0284c7;" onclick="toggleDokumentasiAutoPlay()">
+                    &#9208; Jeda Auto-Slide
+                </button>
             </div>
         </div>
 
@@ -1677,7 +1926,7 @@
                             <div class="sb-module-arrow">&#8250;</div>
                         </div>
 
-                        <!-- Modul 3: Kalender & Program Jadwal -->
+                        <!-- Modul 3: Kalender & Jadwal Latihan -->
                         <div class="sb-module-list-item" onclick="navigateTo('jadwal')">
                             <div class="sb-module-left">
                                 <div class="sb-module-icon-box" style="background: rgba(246, 194, 62, 0.18); color: #d97706;">
@@ -1685,18 +1934,37 @@
                                 </div>
                                 <div class="sb-module-info">
                                     <div class="sb-module-title-row">
-                                        <h4 class="sb-module-title">Jadwal & Periodesasi Latihan</h4>
+                                        <h4 class="sb-module-title">Kalender &amp; Jadwal Latihan</h4>
                                         <span class="sb-module-badge" style="background: rgba(246, 194, 62, 0.18); color: #b45309;">Modul 3</span>
                                     </div>
                                     <p class="sb-module-desc">
-                                        Akses 45 sesi jadwal latihan makrosiklus persiapan Porprov, pembagian fase persiapan umum hingga pertandingan.
+                                        Akses 166 agenda kalender latihan (20 Des 2025 – Des 2026) meliputi TC harian Feb, Kejuprov, Uji Coba, PORPROV, dan Fase Transisi.
                                     </p>
                                 </div>
                             </div>
                             <div class="sb-module-arrow">&#8250;</div>
                         </div>
 
-                        <!-- Modul 4: Bank Materi & Video Teknik -->
+                        <!-- Modul 4: Periodesasi Makrosiklus -->
+                        <div class="sb-module-list-item" onclick="navigateTo('periodesasi')">
+                            <div class="sb-module-left">
+                                <div class="sb-module-icon-box" style="background: rgba(30, 58, 138, 0.12); color: #1e3a8a;">
+                                    📈
+                                </div>
+                                <div class="sb-module-info">
+                                    <div class="sb-module-title-row">
+                                        <h4 class="sb-module-title">Matriks &amp; Grafik Periodesasi</h4>
+                                        <span class="sb-module-badge" style="background: rgba(30, 58, 138, 0.12); color: #1e3a8a;">Modul 4</span>
+                                    </div>
+                                    <p class="sb-module-desc">
+                                        Pantau Matriks Master 9 Blok (3 Fase Pembimbing) beserta 2 grafik Volume, Intensitas, dan Proporsi Persiapan.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="sb-module-arrow">&#8250;</div>
+                        </div>
+
+                        <!-- Modul 5: Bank Materi & Video Teknik -->
                         <div class="sb-module-list-item" onclick="navigateTo('materi')">
                             <div class="sb-module-left">
                                 <div class="sb-module-icon-box" style="background: rgba(54, 185, 204, 0.12); color: #36b9cc;">
@@ -1705,7 +1973,7 @@
                                 <div class="sb-module-info">
                                     <div class="sb-module-title-row">
                                         <h4 class="sb-module-title">Kurikulum Materi & Video Teknik</h4>
-                                        <span class="sb-module-badge" style="background: rgba(54, 185, 204, 0.1); color: #0891b2;">Modul 4</span>
+                                        <span class="sb-module-badge" style="background: rgba(54, 185, 204, 0.1); color: #0891b2;">Modul 5</span>
                                     </div>
                                     <p class="sb-module-desc">
                                         Akses 10 bab materi latihan resmi soft tenis dilengkapi peraga video tutorial, drill, dan standar capaian latihan.
@@ -1799,7 +2067,7 @@
                             <div class="sb-notice-item" style="border-left-color: #1cc88a;">
                                 <strong>🏃 Tes Kebugaran & Pengukuran VO2 Max</strong>
                                 <div>Tes ketahanan fisik tahap akhir menjelang fase kompetisi utama di Stadion Wibawa Mukti.</div>
-                                <div class="sb-notice-date">📅 25 Oktober 2026 &bull; Pukul 07.00 WIB</div>
+                                <div class="sb-notice-date">📅 24 Oktober 2026 &bull; Pukul 07.00 WIB</div>
                             </div>
                             <div class="sb-notice-item" style="border-left-color: #f6c23e;">
                                 <strong>⚠️ Instruksi Pemulihan & Pencegahan Cedera</strong>
@@ -1884,13 +2152,10 @@
         <div id="manajemen-atlet" class="section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem;">
                 <h2 class="section-title" style="margin: 0;">Manajemen Atlet</h2>
-                <button class="sb-btn sb-btn-outline" onclick="navigateTo('dashboard-admin')">
-                    &#8592; Kembali ke Dashboard Admin
-                </button>
             </div>
 
             <div class="sb-actions">
-                <button class="sb-btn sb-btn-outline" onclick="openRegisterModal()">
+                <button class="sb-btn sb-btn-outline" data-coach-only onclick="openRegisterModal()">
                     <span>+ Tambah Atlet</span>
                 </button>
                 <button class="sb-btn sb-btn-primary no-display" onclick="navigateTo('manajemen-nilai')">
@@ -1920,9 +2185,6 @@
         <div id="manajemen-nilai" class="section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem;">
                 <h2 class="section-title" style="margin: 0;">Penilaian Latihan Atlet</h2>
-                <button class="sb-btn sb-btn-outline" onclick="navigateTo('dashboard-admin')">
-                    &#8592; Kembali ke Dashboard Admin
-                </button>
             </div>
             <div class="card table-responsive-card">
                 <table id="tabelNilai" class="display" style="width:100%">
@@ -1954,13 +2216,21 @@
                         Memantau riwayat aktivitas dan sesi latihan individual atlet.
                     </p>
                 </div>
-                <button class="sb-btn sb-btn-outline" onclick="navigateTo('manajemen-nilai')">
-                    &#8592; Kembali ke Penilaian Latihan
-                </button>
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <button id="btnKembaliRiwayat" class="sb-btn sb-btn-outline" style="padding: 0.78rem 1.35rem; font-size: 0.98rem; font-weight: 600;" onclick="kembaliDariRiwayatLatihan()">
+                        &#8592; Kembali ke Profil Atlet
+                    </button>
+                    <button class="btn" data-coach-only style="padding: 0.78rem 1.45rem; font-size: 0.98rem; font-weight: 700; background: #0284c7; color: #ffffff; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);" onclick="if (typeof siswaIni !== 'undefined' && siswaIni) bukaModalTesFisik(siswaIni);" title="Input nilai Tes Fisik / Bleep Test (tabel_tes_fisik)">
+                        + Lakukan Penilaian
+                    </button>
+                    <button class="btn" data-coach-only style="padding: 0.78rem 1.45rem; font-size: 0.98rem; font-weight: 700; background: var(--primary); color: #ffffff; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);" onclick="if (typeof siswaIni !== 'undefined' && siswaIni) bukaModalPenilaian(siswaIni);" title="Input catatan latihan baru (tabel_riwayat_latihan)">
+                        + Tambah Latihan
+                    </button>
+                </div>
             </div>
 
-            <!-- Area Grafik Garis (Perkembangan) -->
-            <div class="card" id="perkembangan-container" style="margin-top: 1.5rem;">
+            <!-- Area Grafik Garis (Perkembangan Teknik - Disembunyikan sementara karena fokus fisik) -->
+            <div class="card" id="perkembangan-container" style="display: none; margin-top: 1.5rem;">
                 <h3 style="margin-bottom: 1rem; color: var(--text-dark); text-align: center;">Perkembangan Latihan</h3>
                 <div id="lineChartContainerPelatih">
                     <div style="margin-bottom: 1rem; text-align: left;">
@@ -1969,33 +2239,93 @@
                             <!-- Opsi dari JS -->
                         </select>
                     </div>
-                    <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
-                        <div style="position: relative; height: 300px; min-width: 800px; width: 100%;">
+                    <div style="width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;">
+                        <div id="perkembanganChartInnerPelatih" style="position: relative; height: 300px; min-width: 520px; width: 100%;">
                             <canvas id="perkembanganChartPelatih"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tabel Riwayat Penilaian Latihan Individu -->
+            <!-- Grafik Multigaris Perkembangan 6 Aspek Fisik Pembimbing (dari tabel_riwayat_latihan) -->
+            <div class="card" id="aspekFisikChartCard" style="margin-top: 1.5rem;">
+                <h3 style="margin-bottom: 0.35rem; color: var(--text-dark); text-align: center;">Perkembangan 6 Aspek Fisik Pembimbing</h3>
+                <p style="text-align: center; color: var(--text-light); font-size: 0.86rem; margin-bottom: 1rem;">
+                    Tren rata-rata skor performa fisik (skala 1–5) yang dikelompokkan dari <strong>13 variasi latihan</strong> ke dalam 6 aspek:
+                    <strong>Kelincahan, Daya Tahan, Kecepatan, Fleksibilitas, Daya Ledak, dan Kekuatan</strong>.
+                    <span style="display: block; font-size: 0.8rem; margin-top: 0.2rem; color: #64748b;">(Klik nama aspek pada legenda grafik untuk menampilkan/menyembunyikan garis tertentu)</span>
+                </p>
+                <div style="width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem;">
+                    <div id="aspekFisikChartInner" style="position: relative; height: 340px; min-width: 540px; width: 100%;">
+                        <canvas id="chartAspekFisikPelatih"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel & Grafik Riwayat Penilaian Latihan Individu (Toggle) -->
             <div class="card table-responsive-card" id="profilNilaiWrapper" style="margin-top: 1.5rem;">
-                <h3 style="margin-bottom: 1rem;">Riwayat Penilaian Latihan Individu</h3>
-                <table id="tabelProfilNilai" class="display" style="width:100%">
-                    <thead>
-                        <tr>
-                            <th>Tgl Latihan</th>
-                            <th>Materi</th>
-                            <th>Fokus</th>
-                            <th>Nilai Teknik</th>
-                            <th>Intensitas</th>
-                            <th>Nilai Jasmani</th>
-                            <th>Nilai Mental</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelProfilNilaiBody">
-                        <!-- Data akan dirender via JS -->
-                    </tbody>
-                </table>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--text-dark);">Riwayat Penilaian Latihan Individu</h3>
+                    <button type="button" id="btnToggleLatihanView" class="sb-btn sb-btn-outline" style="padding: 0.5rem 1rem; font-size: 0.88rem; font-weight: 600;" onclick="toggleRiwayatCardView('latihan')">
+                        Lihat Grafik
+                    </button>
+                </div>
+                <div id="latihanTabelView">
+                    <table id="tabelProfilNilai" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Tgl Latihan</th>
+                                <th>Materi</th>
+                                <th>Kategori Aspek</th>
+                                <th>Fokus</th>
+                                <th>Intensitas</th>
+                                <th>Nilai Fisik</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelProfilNilaiBody">
+                            <!-- Data akan dirender via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="latihanGrafikView" style="display: none;">
+                    <p style="text-align: center; color: var(--text-light); font-size: 0.88rem; margin-bottom: 1.1rem;">
+                        Rata-rata tren latihan:
+                        <span style="color: #10b981; font-weight: 600;">Fisik (Hijau)</span> dan
+                        <span style="color: #ef4444; font-weight: 600;">Intensitas RPE/2 (Merah)</span>.
+                    </p>
+                    <div id="kesiapanChartContainerPelatih">
+                        <div style="width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem;">
+                            <div id="kesiapanChartInnerPelatih" style="position: relative; height: 330px; min-width: 540px; width: 100%;">
+                                <canvas id="chartKesiapanAtletPelatih"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel & Grafik Hasil Tes Fisik Berkala (Toggle) -->
+            <div class="card table-responsive-card" id="tesFisikWrapperRiwayat" style="margin-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.45rem;">
+                    <h3 style="margin: 0; color: var(--text-dark);">Riwayat Penilaian Tes Fisik (20m Bleep Test &amp; Biomotor)</h3>
+                    <button type="button" id="btnToggleTesFisikView" class="sb-btn sb-btn-outline" style="padding: 0.5rem 1rem; font-size: 0.88rem; font-weight: 600;" onclick="toggleRiwayatCardView('tes-fisik')">
+                        Lihat Grafik
+                    </button>
+                </div>
+                <p style="color: var(--text-light); font-size: 0.86rem; margin-bottom: 1rem;">
+                    Rekap hasil ujian berkala atlet: <strong>Initial Test</strong> (31 Jan 2026), <strong>Mid Test</strong> (29 Jul 2026), dan <strong>Final Test</strong> (24 Okt 2026).
+                </p>
+                <div id="tesFisikTabelView">
+                    <div id="tesFisikTableContainerRiwayat" style="overflow-x: auto;"></div>
+                </div>
+                <div id="tesFisikGrafikView" style="display: none;">
+                    <div id="tesFisikSummaryPelatih" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;"></div>
+                    <div style="width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem;">
+                        <div id="tesFisikChartInnerPelatih" style="position: relative; height: 310px; min-width: 480px; width: 100%;">
+                            <canvas id="chartTesFisikPelatih"></canvas>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -2003,8 +2333,8 @@
         <div id="login" class="section">
             <div class="card" style="max-width: 450px; margin: 0 auto; margin-top: 2rem;">
                 <h2 class="section-title" style="margin-bottom: 0.5rem;">Masuk Akun</h2>
-                <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">Silakan masuk menggunakan kredensial Pelatih atau Atlet Anda.</p>
-                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">Silakan masuk menggunakan kredensial Pelatih Anda.</p>
+                <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();" style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;"><em>Username / Email</em></label>
                         <input type="text" id="loginEmail" placeholder="Masukkan email" style="width: 100%; padding: 0.8rem; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit;">
@@ -2013,11 +2343,11 @@
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Kata Sandi (<em>Password</em>)</label>
                         <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" style="width: 100%; padding: 0.8rem; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit;">
                     </div>
-                    <button class="btn" onclick="handleLogin()" style="width: 100%; margin-top: 0.5rem; border-radius: 8px;">Masuk</button>
-                    <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--text-light);">
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 0.5rem; border-radius: 8px;">Masuk</button>
+                    <p style="display: none; text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--text-light);">
                         Belum punya akun? <a href="javascript:void(0)" onclick="openRegisterModal()" style="color: #0284c7; text-decoration: none; font-weight: 600;">Daftar di sini</a>
                     </p>
-                </div>
+                </form>
             </div>
         </div>
 
@@ -2035,8 +2365,8 @@
             
             <!-- GRAFIK UNTUK PELATIH SAAT MELIHAT ATLET -->
             <div id="profilGrafikWrapper" style="display: none;">
-                <!-- Area Grafik Laba-laba (Profil Atlet) -->
-                <div class="card" style="margin-top: 1.5rem; text-align: center;">
+                <!-- Area Grafik Laba-laba (Profil Atlet - Tetap di tempat dalam keadaan hidden agar tidak memicu error) -->
+                <div class="card" id="radarChartCardPelatih" style="display: none; margin-top: 1.5rem; text-align: center;">
                     <h3 style="margin-bottom: 1rem; color: var(--text-dark);">Profil Kemampuan Atlet</h3>
                     <div id="radarChartContainerPelatih">
                         <div style="position: relative; height: 350px; width: 100%; display: flex; justify-content: center;">
@@ -2044,25 +2374,7 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Area Grafik Parameter Kesiapan Atlet (Fisik, Teknik, Mental, Intensitas) -->
-                <div class="card" style="margin-top: 1.5rem;">
-                    <h3 style="margin-bottom: 0.5rem; color: var(--text-dark); text-align: center;">Tren Parameter Kesiapan Atlet</h3>
-                    <p style="text-align: center; color: var(--text-light); font-size: 0.88rem; margin-bottom: 1.2rem;">
-                        Perkembangan 4 parameter latihan: 
-                        <span style="color: #10b981; font-weight: 600;">Fisik (Hijau)</span>, 
-                        <span style="color: #3b82f6; font-weight: 600;">Teknik (Biru)</span>, 
-                        <span style="color: #eab308; font-weight: 600;">Mental (Kuning)</span>, dan 
-                        <span style="color: #ef4444; font-weight: 600;">Intensitas RPE/2 (Merah)</span>.
-                    </p>
-                    <div id="kesiapanChartContainerPelatih">
-                        <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
-                            <div style="position: relative; height: 320px; min-width: 600px; width: 100%;">
-                                <canvas id="chartKesiapanAtletPelatih"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- Grafik Kesiapan & 20m Bleep Test telah dipindahkan ke card toggle pada halaman Riwayat Latihan Atlet -->
             </div>
         </div>
 
@@ -2071,8 +2383,8 @@
         <div id="grafik-riwayat" class="section">
             <h2 class="section-title">Grafik & Riwayat Latihan</h2>
             
-            <!-- Area Grafik Laba-laba (Profil Atlet) -->
-            <div class="card" style="margin-bottom: 2rem; text-align: center;">
+            <!-- Area Grafik Laba-laba (Profil Atlet - Disembunyikan) -->
+            <div class="card" id="radarChartCard" style="display: none; margin-bottom: 2rem; text-align: center;">
                 <h3 style="margin-bottom: 1rem; color: var(--text-dark);">Profil Kemampuan Atlet</h3>
                 <div id="radarChartContainer">
                     <div style="position: relative; height: 350px; width: 100%; display: flex; justify-content: center;">
@@ -2091,8 +2403,8 @@
                             <!-- Opsi dari JS -->
                         </select>
                     </div>
-                    <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
-                        <div style="position: relative; height: 300px; min-width: 800px; width: 100%;">
+                    <div style="width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;">
+                        <div id="perkembanganChartInner" style="position: relative; height: 300px; min-width: 520px; width: 100%;">
                             <canvas id="perkembanganChart"></canvas>
                         </div>
                     </div>
@@ -2142,12 +2454,23 @@
 
     <!-- Modal Kalender -->
     <div class="modal-overlay" id="calendarModal" onclick="closeModal(event)">
-        <div class="modal-content">
+        <div class="modal-content" style="max-width: 640px;">
             <div class="modal-header">
                 <h3 id="modalTitle">Detail Latihan</h3>
                 <button class="close-modal" onclick="hideModal()">&times;</button>
             </div>
             <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Modal Detail 5 Atribut Variasi Latihan Fisik -->
+    <div class="modal-overlay" id="exerciseDetailModal" style="z-index: 2100;" onclick="if(event.target.id==='exerciseDetailModal') ProgramLatihanModule.closeExerciseModal()">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="modal-header">
+                <h3 id="exerciseModalTitle">Detail Latihan Fisik</h3>
+                <button class="close-modal" onclick="ProgramLatihanModule.closeExerciseModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="exerciseModalBody"></div>
         </div>
     </div>
     <!-- Modal Evaluasi Latihan (Pelatih) -->
@@ -2198,15 +2521,108 @@
         </div>
     </div>
 
+    <!-- Modal Input Tes Fisik Berkala / Bleep Test (POST tabel_tes_fisik) -->
+    <div class="modal-overlay" id="modalTesFisik" onclick="closeModalTesFisikOverlay(event)">
+        <div class="modal-content" style="max-width: 650px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="modalTesFisikTitle" style="margin: 0; color: var(--text-dark);">Form Penilaian Tes Fisik (Bleep Test &amp; Biomotor)</h3>
+                <button class="close-modal" type="button" onclick="tutupModalTesFisik()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalTesFisikBody">
+                <form id="formTesFisik" onsubmit="submitTesFisik(event)">
+                    <input type="hidden" id="tesFisikEditId">
+                    <input type="hidden" id="tesFisikIdAtlet">
+                    <input type="hidden" id="tesFisikNamaAtletInput">
+
+                    <!-- Ringkasan Info Atlet -->
+                    <div style="margin-bottom: 1.2rem; padding: 1rem; background: var(--bg-hover); border-radius: 8px; border-left: 4px solid #0284c7;">
+                        <div style="font-size: 1.05rem; font-weight: 700; color: var(--text-dark);" id="tesFisikNamaAtlet">-</div>
+                        <div style="font-size: 0.88rem; color: var(--text-light); margin-top: 0.25rem;">
+                            Klub/Sekolah: <span id="tesFisikKlubAtlet">-</span> | TTL: <span id="tesFisikTtlAtlet">-</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Periode / Fase Tes</label>
+                                <select id="tesFisikPeriode" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                                    <option value="Initial Test">Initial Test (Awal)</option>
+                                    <option value="Mid Test">Mid Test (Tengah)</option>
+                                    <option value="Final Test">Final Test (Akhir)</option>
+                                    <option value="Tes Tambahan">Tes Tambahan / Kontrol</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Tanggal Tes</label>
+                                <input type="date" id="tesFisikTanggal" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Daya Tahan — VO2Max (ml/kg/min)</label>
+                                <input type="number" step="0.1" min="15" max="90" id="tesFisikVo2max" placeholder="Contoh: 43.2" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Level Bleep Test (Daya Tahan)</label>
+                                <input type="text" id="tesFisikBleepLevel" placeholder="Contoh: Level 8.6" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Kelincahan — Shuttle / T-Test (detik)</label>
+                                <input type="number" step="0.01" min="1" max="60" id="tesFisikAgility" placeholder="Contoh: 9.85" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Kecepatan — Sprint 15m (detik)</label>
+                                <input type="number" step="0.01" min="1" max="30" id="tesFisikSpeed" placeholder="Contoh: 2.45" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Daya Ledak — Medicine Ball Throw (meter)</label>
+                                <input type="number" step="0.01" min="0.5" max="15" id="tesFisikPower" placeholder="Contoh: 4.55" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                            <div class="form-group">
+                                <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Kekuatan — Split Squat / Push-Up (reps)</label>
+                                <input type="number" step="1" min="1" max="200" id="tesFisikStrength" placeholder="Contoh: 28" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Fleksibilitas — Sit &amp; Reach Test (cm)</label>
+                            <input type="number" step="0.1" min="0" max="80" id="tesFisikFlexibility" placeholder="Contoh: 27.5" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                        </div>
+
+                        <div class="form-group">
+                            <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Catatan Pelatih</label>
+                            <textarea id="tesFisikCatatan" rows="3" placeholder="Evaluasi hasil tes fisik berkala atlet..." style="width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; background: var(--bg); color: var(--text); font-family: inherit;"></textarea>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 0.5rem;">
+                            <button type="submit" id="btnSubmitTesFisik" class="btn" style="width: 100%; background: #0284c7; color: #ffffff; padding: 0.85rem; font-weight: 600; font-size: 0.95rem; border-radius: 8px; border: none; cursor: pointer;">
+                                Simpan Hasil Tes Fisik
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Penilaian Terstruktur Atlet (Pelatih) -->
     <div class="modal-overlay" id="modalPenilaianAtlet" onclick="closeModalPenilaianOverlay(event)">
         <div class="modal-content" style="max-width: 650px; max-height: 90vh; overflow-y: auto;">
             <div class="modal-header">
-                <h3 style="margin: 0; color: var(--text-dark);">Form Penilaian Latihan Atlet</h3>
+                <h3 id="modalPenilaianTitle" style="margin: 0; color: var(--text-dark);">Form Tambah Latihan Atlet</h3>
                 <button class="close-modal" type="button" onclick="tutupModalPenilaian()">&times;</button>
             </div>
             <div class="modal-body"  id="modalKeatas">
                 <form id="formPenilaianAtlet" onsubmit="submitPenilaianAtlet(event)">
+                    <input type="hidden" id="penilaianEditId">
                     <input type="hidden" id="penilaianIdAtlet">
                     
                     <!-- Ringkasan Info Atlet -->
@@ -2221,9 +2637,10 @@
                         <!-- Materi Latihan -->
                         <div class="form-group">
                             <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Materi Latihan</label>
-                            <select id="penilaianMateri" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                            <select id="penilaianMateri" required onchange="if(typeof updatePenilaianKategoriHint === 'function') updatePenilaianKategoriHint();" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
                                 <option value="">-- Pilih Materi Latihan --</option>
                             </select>
+                            <div id="penilaianKategoriHint" style="margin-top: 0.45rem; min-height: 1.4rem;"></div>
                         </div>
 
                         <!-- Tanggal & Fokus -->
@@ -2255,42 +2672,40 @@
                             <input type="number" id="penilaianIntensitas" min="1" max="10" value="5" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);" oninput="document.getElementById('rpeDisplayVal').innerText = this.value">
                         </div>
 
-                        <!-- Fisik (Zona Heart Rate 1-5) -->
+                        <!-- Fisik (Skala Performa Fisik Universal 1-5 untuk 6 Aspek Pembimbing) -->
                         <div class="form-group">
-                            <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Parameter Fisik (Zona Heart Rate 1 - 5)</label>
+                            <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Parameter Performa Fisik (Skala 1 - 5)</label>
                             <select id="penilaianFisik" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
-                                <option value="">-- Pilih Nilai Fisik --</option>
-                                <option value="5">5 - Sangat Baik (Zona 5: VO2 Max / Daya Tahan & Footwork Puncak)</option>
-                                <option value="4">4 - Baik (Zona 4: Ambang Anaerobik / Kecepatan & Stamina Baik)</option>
-                                <option value="3">3 - Sedang (Zona 3: Aerobik Stabil / Daya Tahan Cukup)</option>
-                                <option value="2">2 - Kurang (Zona 2: Cepat Lelah / Footwork Lambat)</option>
-                                <option value="1">1 - Sangat Kurang (Zona 1: Pemulihan Sangat Lambat / Stamina Habis)</option>
+                                <option value="">-- Pilih Nilai Performa Fisik --</option>
+                                <option value="5">5 - Sangat Baik (Optimal: Target tercapai penuh, gerak presisi &amp; bertenaga hingga akhir set, pemulihan cepat)</option>
+                                <option value="4">4 - Baik (Konsisten: Target sesi tercapai baik, kontrol gerak &amp; irama terjaga meski mulai lelah)</option>
+                                <option value="3">3 - Cukup (Stabil Dasar: Porsi standar selesai, namun irama/ledakan/rentang gerak menurun di set akhir)</option>
+                                <option value="2">2 - Kurang (Cepat Lelah / Terbatas: Kesulitan menjaga tempo, kekuatan, atau rentang gerak; butuh jeda panjang)</option>
+                                <option value="1">1 - Sangat Kurang (Belum Memenuhi Target: Tidak mampu menyelesaikan dosis dengan benar / kelelahan dominan)</option>
                             </select>
                         </div>
 
-                        <!-- Mental (1-5) -->
-                        <div class="form-group">
-                            <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Parameter Mental & Fokus (1 - 5)</label>
-                            <select id="penilaianMental" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
-                                <option value="">-- Pilih Nilai Mental --</option>
-                                <option value="5">5 - Flow State (Kondisi puncak, konsentrasi penuh tanpa tekanan)</option>
-                                <option value="4">4 - Controlled Focus (Fokus terkontrol, disiplin, dan tenang di poin kritis)</option>
-                                <option value="3">3 - Distracted (Fokus naik-turun / mudah terdistraksi saat rally)</option>
-                                <option value="2">2 - Anxious (Gelisah / cemas di bawah tekanan lawan)</option>
-                                <option value="1">1 - Burnout (Kelelahan mental ekstrem / kehilangan motivasi)</option>
+                        <!-- Mental (1-5) — Disembunyikan, default otomatis 4 -->
+                        <div class="form-group" style="display: none;">
+                            <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Parameter Mental &amp; Fokus (1 - 5)</label>
+                            <select id="penilaianMental" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                                <option value="5">5 - Flow State</option>
+                                <option value="4" selected>4 - Controlled Focus (Default)</option>
+                                <option value="3">3 - Distracted</option>
+                                <option value="2">2 - Anxious</option>
+                                <option value="1">1 - Burnout</option>
                             </select>
                         </div>
 
-                        <!-- Teknik (1-5) -->
-                        <div class="form-group">
+                        <!-- Teknik (1-5) — Disembunyikan, default otomatis 4 -->
+                        <div class="form-group" style="display: none;">
                             <label style="font-weight: 600; margin-bottom: 0.35rem; display: block;">Parameter Teknik (1 - 5)</label>
-                            <select id="penilaianTeknik" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
-                                <option value="">-- Pilih Nilai --</option>
-                                <option value="5">5 - Pukulan sangat akurat dan konsisten</option>
-                                <option value="4">4 - Pukulan cukup akurat</option>
-                                <option value="3">3 - Pukulan cukup namun kurang konsisten</option>
-                                <option value="2">2 - Pukulan kurang tepat</option>
-                                <option value="1">1 - Pukulan tidak tepat</option>
+                            <select id="penilaianTeknik" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);">
+                                <option value="5">5 - Sangat Akurat</option>
+                                <option value="4" selected>4 - Cukup Akurat (Default)</option>
+                                <option value="3">3 - Cukup</option>
+                                <option value="2">2 - Kurang Tepat</option>
+                                <option value="1">1 - Tidak Tepat</option>
                             </select>
                         </div>
 
@@ -2301,7 +2716,7 @@
                         </div>
 
                         <div class="form-group" style="margin-top: 0.5rem;">
-                            <button type="submit" class="btn" style="width: 100%; background: var(--primary); padding: 0.85rem; font-weight: 600; font-size: 0.95rem; border-radius: 8px;">
+                            <button type="submit" id="btnSubmitPenilaian" class="btn" style="width: 100%; background: var(--primary); padding: 0.85rem; font-weight: 600; font-size: 0.95rem; border-radius: 8px;">
                                 Simpan Penilaian
                             </button>
                         </div>
@@ -2575,9 +2990,10 @@
     <script type="text/javascript" src="apiClient.js"></script>
     <script type="text/javascript" src="dataMateri.js"></script>
     <script type="text/javascript" src="sumber_video.js"></script>
+    <script type="text/javascript" src="teknikDasar.js"></script>
     <script type="text/javascript" src="dataAkun.js"></script>
     <script type="text/javascript" src="dataLatihan.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="dataLatihanFisik.js"></script>
     <script type="text/javascript" src="ekstraksi_jadwal-program_latihan.js"></script>
     <script type="text/javascript" src="programLatihan.js"></script>
     <script type="text/javascript" src="periodesasiLogic.js"></script>
@@ -2625,6 +3041,14 @@
                     link.classList.add('active');
                 }
             });
+            document.querySelectorAll('.nav-links .dropdown').forEach(dd => {
+                dd.classList.remove('active');
+                const hasActiveChild = dd.querySelector('.dropdown-content a.active');
+                const trigger = dd.querySelector(':scope > a');
+                if (hasActiveChild && trigger && !trigger.classList.contains('btn-login')) {
+                    trigger.classList.add('active');
+                }
+            });
             // Update Active Section
             sections.forEach(section => {
                 section.classList.remove('active');
@@ -2644,6 +3068,39 @@
                 const plRoot = document.getElementById('program-latihan-root');
                 if (plRoot && !plRoot.innerHTML.trim()) {
                     ProgramLatihanModule.init('program-latihan-root');
+                }
+            }
+
+            // Pastikan modul Variasi Latihan Fisik ter-render saat dibuka
+            if (targetId === 'variasi-latihan' && typeof ProgramLatihanModule !== 'undefined') {
+                const vlRoot = document.getElementById('variasi-latihan-root');
+                if (vlRoot && !vlRoot.innerHTML.trim()) {
+                    ProgramLatihanModule.initVariasi('variasi-latihan-root');
+                }
+            }
+
+            // Pastikan grafik Periodesasi ter-render penuh saat menu Periodesasi tampil
+            if (targetId === 'periodesasi' && typeof renderPeriodesasiTable === 'function') {
+                renderPeriodesasiTable();
+            }
+
+            // Pastikan Carousel Dokumentasi Perkembangan Atlet ter-render & auto-slide 5 detik aktif saat dibuka
+            if (targetId === 'dokumentasi') {
+                if (typeof renderDokumentasiCarousel === 'function') {
+                    renderDokumentasiCarousel();
+                }
+                if (typeof startDokumentasiAutoPlay === 'function') {
+                    startDokumentasiAutoPlay();
+                }
+            } else if (typeof stopDokumentasiAutoPlay === 'function') {
+                stopDokumentasiAutoPlay();
+            }
+
+            // Pastikan grafik profil atlet sendiri ter-render saat atlet membuka menu Profil
+            if (targetId === 'profil' && typeof renderProfil === 'function') {
+                const loggedUser = checkAuth();
+                if (loggedUser && loggedUser.role === 'atlet') {
+                    renderProfil();
                 }
             }
 
@@ -2703,6 +3160,9 @@
                 const target = link.getAttribute('data-target');
                 if (target) {
                     e.preventDefault();
+                    if (link.closest('.dropdown-content')) {
+                        e.stopPropagation();
+                    }
                     navigateTo(target);
                 }
             });
@@ -2719,108 +3179,135 @@
             if (!navLinksContainer.contains(e.target) && !hamburgerBtn.contains(e.target)) {
                 navLinksContainer.classList.remove('active');
             }
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.nav-links .dropdown').forEach(dd => dd.classList.remove('active'));
+            }
         });
 
         function toggleDropdown(element) {
-            element.classList.toggle('active');
+            const wasActive = element.classList.contains('active');
+            document.querySelectorAll('.nav-links .dropdown').forEach(dd => dd.classList.remove('active'));
+            if (!wasActive) {
+                element.classList.add('active');
+            }
         }
 
         // --- AUTENTIKASI ---
+        let currentViewedAtletId = null;
+        let pelatih = false;
+
+        function requireCoachAuth() {
+            const userStr = sessionStorage.getItem('loggedInUser');
+            let user = null;
+            try {
+                user = userStr ? JSON.parse(userStr) : null;
+            } catch (e) {
+                user = null;
+            }
+            if (pelatih !== true || !user || user.role !== 'pelatih') {
+                showNotification("Anda perlu login untuk mengakses fitur ini", "error");
+                return false;
+            }
+            return true;
+        }
+
         function checkAuth() {
             const userStr = sessionStorage.getItem('loggedInUser');
             const navAuth = document.querySelectorAll('.nav-auth');
             const navGuest = document.querySelectorAll('.nav-guest');
             const navAtlet = document.querySelectorAll('.nav-atlet');
             const navPelatih = document.querySelectorAll('.nav-pelatih');
-            
+            const profilBtn = document.getElementById('profilButton');
+            // Menu Admin tetap disembunyikan sesuai pengaturan UI terbaru
+            navPelatih.forEach(el => el.style.display = 'none');
+            navAtlet.forEach(el => el.style.display = 'none');
+
+            let user = null;
             if (userStr) {
-                const user = JSON.parse(userStr);
-                // User is logged in
+                try {
+                    user = JSON.parse(userStr);
+                } catch (e) {
+                    user = null;
+                }
+            }
+
+            // Hanya sesi Pelatih yang diizinkan aktif
+            if (user && user.role === 'pelatih') {
+                pelatih = true;
+                document.body.classList.add('is-coach');
                 navAuth.forEach(el => el.style.display = 'inline-block');
                 navGuest.forEach(el => el.style.display = 'none');
-                
-                let firstName = "";
-                if (user.role === 'pelatih') {
-                    //console.log("Pelatih Login");
-                    navAtlet.forEach(el => el.style.display = 'none');
-                    navPelatih.forEach(el => el.style.display = 'inline-block');
-                    firstName = user.nama_pelatih ? user.nama_pelatih.split(' ')[0] : 'Admin';
-                    pelatih = true;
-                    if (typeof updateBadgeNotifEvaluasi === 'function') {
-                        updateBadgeNotifEvaluasi();
-                    }
-                } else {
-                    navPelatih.forEach(el => el.style.display = 'none');
-                    navAtlet.forEach(el => el.style.display = 'inline-block');
-                    firstName = user.nama_atlet ? user.nama_atlet.split(' ')[0] : 'User';
-                    pelatih = false;
+                if (profilBtn) profilBtn.style.display = 'none';
+
+                const firstName = user.nama_pelatih ? user.nama_pelatih.split(' ')[0] : 'Pelatih';
+                const userNameEl = document.getElementById('userNameDisplay');
+                if (userNameEl) userNameEl.innerHTML = `Hay, ${firstName} &#9662;`;
+
+                if (typeof updateBadgeNotifEvaluasi === 'function') {
+                    updateBadgeNotifEvaluasi();
                 }
-                
-                // Set first name for greeting
-                document.getElementById('userNameDisplay').innerHTML = `Hay, ${firstName} &#9662;`;
-                
+                if (typeof syncCoachDataTableColumns === 'function') {
+                    syncCoachDataTableColumns();
+                }
                 return user;
-            } else {
-                // Not logged in
-                navAuth.forEach(el => el.style.display = 'none');
-                navPelatih.forEach(el => el.style.display = 'inline-block');
-                navGuest.forEach(el => el.style.display = 'inline-block');
-                return null;
             }
+
+            // Jika sesi kosong atau bukan pelatih, bersihkan sesi dan masuk mode publik (read-only)
+            if (userStr) {
+                sessionStorage.removeItem('loggedInUser');
+            }
+            pelatih = false;
+            document.body.classList.remove('is-coach');
+            navAuth.forEach(el => el.style.display = 'none');
+            navGuest.forEach(el => el.style.display = 'inline-block');
+            if (profilBtn) profilBtn.style.display = 'none';
+            if (typeof syncCoachDataTableColumns === 'function') {
+                syncCoachDataTableColumns();
+            }
+            return null;
         }
 
         function handleLogin() {
-            const email = document.getElementById('loginEmail').value;
+            const email = document.getElementById('loginEmail').value.trim();
             const pass = document.getElementById('loginPassword').value;
 
-            // Cek di dataAtlet
-            let user = dataAtlet.find(a => a.email === email && a.kata_sandi === pass);
-            let role = 'atlet';
+            // Cek di dataPelatih saja (Login khusus Pelatih)
+            const coachUser = (typeof dataPelatih !== 'undefined')
+                ? dataPelatih.find(p => p.email === email && p.kata_sandi === pass)
+                : null;
 
-            // Jika tidak ada di dataAtlet, cek di dataPelatih
-            if (!user && typeof dataPelatih !== 'undefined') {
-                user = dataPelatih.find(p => p.email === email && p.kata_sandi === pass);
-                if (user) {
-                    role = 'pelatih';
-                }
-            }
-
-            if(user) {
-                user.role = role; // set role explicitly
-                sessionStorage.setItem('loggedInUser', JSON.stringify(user));
-                showNotification("Login berhasil!", "success");
+            if (coachUser) {
+                const sessionPayload = Object.assign({}, coachUser, { role: 'pelatih' });
+                sessionStorage.setItem('loggedInUser', JSON.stringify(sessionPayload));
+                showNotification("Login Pelatih berhasil!", "success");
                 checkAuth();
-                if(pelatih == true){
-                    // sembunyikan profil pelatih
-                    document.getElementById('profilButton').style.display = "none";
-                }
-                else {
-                    kembaliOn();
-                    renderProfil();
-                    document.getElementById('profilButton').style.display = "inline-block";
-                }
-                
-                // Arahkan sesuai role
-                if (role === 'pelatih') {
-                    navigateTo('beranda');
-                } else {
-                    navigateTo('profil');
-                }
-            } else {
-                showNotification("Email atau Password salah!", "error");
+                document.getElementById('loginPassword').value = '';
+                navigateTo('beranda');
+                return;
             }
+
+            // Jika cocok dengan akun atlet, tolak dengan pesan jelas
+            const atletUser = (typeof dataAtlet !== 'undefined')
+                ? dataAtlet.find(a => a.email === email && a.kata_sandi === pass)
+                : null;
+
+            if (atletUser) {
+                showNotification("Login saat ini hanya dibuka untuk Pelatih.", "error");
+                return;
+            }
+
+            showNotification("Email atau Password Pelatih salah!", "error");
         }
 
         function handleLogout() {
             sessionStorage.removeItem('loggedInUser');
+            pelatih = false;
             checkAuth();
             showNotification("Anda telah keluar.", "success");
             navigateTo('beranda');
         }
 
         // --- RENDER PROFIL ---
-        let currentViewedAtletId = null;
-        let pelatih = false;
         function renderProfil(id_atlet = null) {
             const loggedInUser = checkAuth();
             if (!loggedInUser && !id_atlet) return;
@@ -2833,8 +3320,16 @@
                 if (!user) return;
                 currentViewedAtletId = user.id_atlet;
                 //console.log("Pelatih Login??")
+            } else if (user && user.role === 'atlet' && user.id_atlet) {
+                const wrapperNilai = document.getElementById('profilNilaiWrapper');
+                if (wrapperNilai) wrapperNilai.style.display = 'none';
+                const wrapperGrafik = document.getElementById('profilGrafikWrapper');
+                if (wrapperGrafik) wrapperGrafik.style.display = 'block';
+                if (typeof renderProfilGrafik === 'function') {
+                    setTimeout(() => renderProfilGrafik(user.id_atlet), 40);
+                }
             } else {
-                // Sembunyikan wrapper nilai & grafik jika pelatih melihat profilnya sendiri atau role selain pelatih-melihat-atlet
+                // Sembunyikan wrapper nilai & grafik jika pelatih melihat profilnya sendiri atau bukan atlet
                 const wrapperNilai = document.getElementById('profilNilaiWrapper');
                 if (wrapperNilai) wrapperNilai.style.display = 'none';
                 const wrapperGrafik = document.getElementById('profilGrafikWrapper');
@@ -2850,26 +3345,26 @@
                 tinggi += ' cm';
             }
 
-            let fotoUrl = `${SERVER_BASE}/${user.foto}`;
-            // if (fotoUrl && !fotoUrl.startsWith('http') && !fotoUrl.startsWith('blob:')) {
-            //     fotoUrl = `${SERVER_BASE}/${fotoUrl}`;
-            // }
+            const defaultFoto = (typeof DEFAULT_ATLET_FOTO !== 'undefined') ? DEFAULT_ATLET_FOTO : 'assets/default_atlet.png';
+            const fotoUrl = (typeof getAtletFotoUrl === 'function')
+                ? getAtletFotoUrl(user.foto)
+                : ((user.foto && String(user.foto).trim() && user.foto !== 'null' && user.foto !== 'undefined') ? `${SERVER_BASE}/${user.foto}` : defaultFoto);
 
             container.innerHTML = `
                 <div class="ktp-card">
                     <div class="ktp-photo">
-                        <img src="${fotoUrl}" alt="Foto ${user.nama_atlet}" onerror="this.src='https://via.placeholder.com/250x350?text=Tanpa+Foto'">
+                        <img src="${fotoUrl}" alt="Foto ${user.nama_atlet}" onerror="this.onerror=null; this.src='${defaultFoto}';">
                     </div>
                     <div class="ktp-details">
                         <div class="ktp-row" style="grid-column: 1 / -1; margin-bottom: 0.5rem;">
                             <h3 style="font-size: 1.5rem;">${user.nama_atlet}</h3>
                             <span class="training-badge" style="display:inline-block; margin-top:0.3rem; width: max-content;">Atlet ${user.level_atlet}</span>
                         </div>
-                        <div class="ktp-row">
+                        <div class="ktp-row" data-coach-only>
                             <span class="ktp-label">Tempat, Tanggal Lahir</span>
                             <span class="ktp-value">${user.ttl}</span>
                         </div>
-                        <div class="ktp-row">
+                        <div class="ktp-row" data-coach-only>
                             <span class="ktp-label">Email</span>
                             <span class="ktp-value">${user.email}</span>
                         </div>
@@ -2893,12 +3388,13 @@
                             <span class="ktp-label">Posisi Pemain</span>
                             <span class="ktp-value">${user.posisi_pemain.join(' / ')}</span>
                         </div>
-                        <div class="ktp-row" style="grid-column: 1 / -1;">
+                        <div class="ktp-row" data-coach-only style="grid-column: 1 / -1;">
                             <span class="ktp-label">Alamat</span>
                             <span class="ktp-value">${user.alamat || '-'}</span>
                         </div>
-                        <div class="ktp-row" style="grid-column: 1 / -1; margin-top: 1rem;">
-                            <button class="btn" onclick="openEditModal(currentViewedAtletId)" style="padding: 0.6rem 1.5rem; font-size: 0.95rem; width: max-content;">Edit Profil</button>
+                        <div class="ktp-row" style="grid-column: 1 / -1; margin-top: 1.15rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem;">
+                            <button class="btn" data-coach-only onclick="openEditModal(currentViewedAtletId)" style="padding: 0.75rem 1.5rem; font-size: 0.95rem; width: max-content;">Edit Profil</button>
+                            <button class="btn" onclick="bukaRiwayatLatihanAtlet('${user.id_atlet}')" style="padding: 0.82rem 1.85rem; font-size: 1.02rem; font-weight: 700; width: max-content; background: #0284c7; color: #ffffff; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);">Lihat Riwayat Evaluasi Atlet &rarr;</button>
                         </div>
                     </div>
                 </div>
@@ -2907,13 +3403,14 @@
 
         // --- EDIT PROFILE LOGIC ---
         function openEditModal(targetId = null) {
-            const userStr = sessionStorage.getItem('loggedInUser');
-            if(!userStr) return;
-            let user = JSON.parse(userStr);
-            if (targetId && user.role === 'pelatih') {
-                user = dataAtlet.find(a => a.id_atlet === targetId) || user;
+            if (!requireCoachAuth()) return;
+            const resolvedId = targetId || currentViewedAtletId || (typeof siswaIni !== 'undefined' ? siswaIni : null);
+            const user = dataAtlet.find(a => a.id_atlet === resolvedId);
+            if (!user) {
+                showNotification("Data atlet tidak ditemukan.", "error");
+                return;
             }
-            document.getElementById('editProfileForm').dataset.targetId = user.id_atlet || user.id_pelatih;
+            document.getElementById('editProfileForm').dataset.targetId = user.id_atlet;
 
             document.getElementById('editNama').value = user.nama_atlet || user.nama_pelatih || '';
             document.getElementById('editEmail').value = user.email || '';
@@ -2953,17 +3450,16 @@
 
         async function saveProfile(event) {
             event.preventDefault();
-            let user = {};
+            if (!requireCoachAuth()) return;
 
-            if(pelatih === false){
-                const userStr = sessionStorage.getItem('loggedInUser');
-                if(!userStr) return;
-                user = JSON.parse(userStr);
+            const targetId = document.getElementById('editProfileForm').dataset.targetId
+                || currentViewedAtletId
+                || (typeof siswaIni !== 'undefined' ? siswaIni : null);
+            if (!targetId) {
+                showNotification("Target atlet tidak ditemukan.", "error");
+                return;
             }
-            else {
-                console.log('pelatih true')
-                user.id_atlet = siswaIni;
-            }
+            const user = { id_atlet: targetId };
 
             const formData = new FormData();
             
@@ -3015,12 +3511,9 @@
                     
                     await fetchAllData();
                     hideEditModal();
-                    
-                    if(pelatih === false){
-                    const updatedUser = dataAtlet.find(a => a.id_atlet === user.id_atlet) || user;
-                    sessionStorage.setItem('loggedInUser', JSON.stringify(updatedUser));
-                    renderProfil();
-                    checkAuth(); 
+                    renderProfil(user.id_atlet);
+                    if (typeof renderTabelManajemenAtlet === 'function') {
+                        renderTabelManajemenAtlet();
                     }
 
                 } else {
@@ -3039,6 +3532,7 @@
 
         // --- REGISTRASI LOGIC ---
         function openRegisterModal() {
+            if (!requireCoachAuth()) return;
             document.getElementById('registerModal').classList.add('active');
             document.body.style.overflow = 'hidden';
         }
@@ -3056,6 +3550,7 @@
 
         async function handleRegistration(event) {
             event.preventDefault();
+            if (!requireCoachAuth()) return;
             
             const email = document.getElementById('regEmail').value;
             
@@ -3172,16 +3667,29 @@
 
         // --- KALENDER (READ-ONLY) ---
         const calendarGrid = document.getElementById('calendarGrid');
-        let currentMonth = 5; // Juni (0-indexed, Jan=0)
-        let currentYear = 2026;
+        let currentMonth = 11; // Desember 2025 (0-indexed, Jan=0)
+        let currentYear = 2025;
+        const minCalYear = 2025, minCalMonth = 11; // Desember 2025
+        const maxCalYear = 2026, maxCalMonth = 11; // Desember 2026 (termasuk Transisi)
         
         const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
         const weekdayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
         
-        // Data latihan menggunakan dataJadwal dari ekstraksi_jadwal-2.js
+        // Data latihan menggunakan dataJadwal dari ekstraksi_jadwal-program_latihan.js
 
         function renderCalendar(month, year) {
             document.getElementById('monthYearDisplay').innerText = `${monthNames[month]} ${year}`;
+
+            const prevBtn = document.getElementById('prevMonth');
+            const nextBtn = document.getElementById('nextMonth');
+            if (prevBtn) prevBtn.disabled = (year === minCalYear && month === minCalMonth);
+            if (nextBtn) nextBtn.disabled = (year === maxCalYear && month === maxCalMonth);
+
+            // Sinkronkan dropdown filter bulan & tahun
+            const selMonth = document.getElementById('calFilterMonth');
+            const selYear = document.getElementById('calFilterYear');
+            if (selMonth) selMonth.value = String(month);
+            if (selYear) selYear.value = String(year);
             
             // Clear Grid
             calendarGrid.innerHTML = '';
@@ -3216,9 +3724,30 @@
                 if (typeof dataJadwal !== 'undefined') {
                     const data = dataJadwal.find(j => j.tanggal === dateKey);
                     if (data) {
-                        const isSimulasi = data.simulasi.toLowerCase().includes('full set') || data.simulasi.toLowerCase().includes('game');
-                        const specialClass = isSimulasi ? 'special' : '';
-                        innerHTML += `<div class="training-badge ${specialClass}" onclick="openModal('${dateKey}')">Jadwal Latihan</div>`;
+                        let badgeClass = '';
+                        let badgeText = 'Jadwal Latihan';
+
+                        if (data.event_type === 'competition') {
+                            badgeClass = 'competition';
+                            badgeText = dateKey.startsWith('2026-02') ? 'Kejuprov Jabar' : 'PORPROV 2026';
+                        } else if (data.event_type === 'trial') {
+                            badgeClass = 'trial';
+                            badgeText = 'Uji Coba Bdg';
+                        } else if (data.event_type === 'transition') {
+                            badgeClass = 'transition';
+                            badgeText = 'Transisi';
+                        } else if (data.testing_label) {
+                            badgeClass = 'testing';
+                            badgeText = data.testing_label.split('(')[0].trim();
+                        } else if (data.event_type === 'intensive') {
+                            badgeClass = 'special';
+                            badgeText = 'TC Harian';
+                        } else {
+                            const isSimulasi = (data.simulasi || '').toLowerCase().includes('full set') || (data.simulasi || '').toLowerCase().includes('game');
+                            badgeClass = isSimulasi ? 'special' : '';
+                        }
+
+                        innerHTML += `<div class="training-badge ${badgeClass}" onclick="openModal('${dateKey}')">${badgeText}</div>`;
                     }
                 }
 
@@ -3228,15 +3757,62 @@
         }
 
         function changeMonth(delta) {
-            currentMonth += delta;
-            if (currentMonth > 11) {
-                currentMonth = 0;
-                currentYear++;
-            } else if (currentMonth < 0) {
-                currentMonth = 11;
-                currentYear--;
+            let nextM = currentMonth + delta;
+            let nextY = currentYear;
+            if (nextM > 11) {
+                nextM = 0;
+                nextY++;
+            } else if (nextM < 0) {
+                nextM = 11;
+                nextY--;
+            }
+            const nextVal = nextY * 12 + nextM;
+            const minVal = minCalYear * 12 + minCalMonth;
+            const maxVal = maxCalYear * 12 + maxCalMonth;
+            if (nextVal < minVal || nextVal > maxVal) return;
+
+            currentMonth = nextM;
+            currentYear = nextY;
+            renderCalendar(currentMonth, currentYear);
+        }
+
+        function setCalendarDateSafe(month, year) {
+            const m = Number(month);
+            const y = Number(year);
+            const isInvalid = Number.isNaN(m) || Number.isNaN(y);
+            const isAfterPeriod = y > maxCalYear || (y === maxCalYear && m > maxCalMonth);
+            const isBeforePeriod = y < minCalYear || (y === minCalYear && m < minCalMonth);
+
+            if (isInvalid || isAfterPeriod || isBeforePeriod) {
+                // Reset ke awal periodesasi (Desember 2025) jika di luar rentang / tahun > 2026
+                currentMonth = minCalMonth;
+                currentYear = minCalYear;
+            } else {
+                currentMonth = m;
+                currentYear = y;
             }
             renderCalendar(currentMonth, currentYear);
+        }
+
+        function applyCalendarFilter() {
+            const selMonth = document.getElementById('calFilterMonth');
+            const selYear = document.getElementById('calFilterYear');
+            if (!selMonth || !selYear) return;
+            setCalendarDateSafe(selMonth.value, selYear.value);
+        }
+
+        function openJadwalAtDate(dateStr) {
+            if (dateStr) {
+                const parsed = new Date(dateStr + 'T00:00:00');
+                if (!Number.isNaN(parsed.getTime())) {
+                    setCalendarDateSafe(parsed.getMonth(), parsed.getFullYear());
+                } else {
+                    setCalendarDateSafe(minCalMonth, minCalYear);
+                }
+            } else {
+                setCalendarDateSafe(minCalMonth, minCalYear);
+            }
+            navigateTo('jadwal');
         }
 
         // --- MODAL KALENDER ---
@@ -3248,7 +3824,7 @@
             
             if (data) {
                 // Format Tanggal untuk ditampilkan
-                const dateObj = new Date(dateKey);
+                const dateObj = new Date(dateKey + 'T00:00:00');
                 const formattedDate = `${data.hari}, ${dateObj.getDate()} ${monthNames[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
 
                 const penunjangItems = (data.latihan || '')
@@ -3268,17 +3844,36 @@
                     ? `<ul>${utamaItems.map(item => `<li>${item}</li>`).join('')}</ul>`
                     : `<p>-</p>`;
 
+                const faseInfo = data.fase ? `<p><strong>Fase / Mesosiklus:</strong> ${data.fase_makro ? data.fase_makro + ' &mdash; ' : ''}${data.fase} (${data.mesosiklus || '-'})</p>` : '';
+                const testInfo = data.testing_label ? `<p><strong>Evaluasi / Tes:</strong> ${data.testing_label}</p>` : '';
+                const pagiSoreHtml = (data.sesi_pagi || data.sesi_sore) ? `
+                    <div class="pl-pagi-sore-grid" style="padding: 0; margin: 0.65rem 0; grid-template-columns: 1fr;">
+                        ${data.sesi_pagi
+                            ? `<div class="pl-slot-box pagi"><strong>&#9728;&#65039; Sesi Pagi &ndash; Selesai:</strong> ${data.sesi_pagi}</div>`
+                            : `<div class="pl-slot-box sore"><strong>&#127749; Sesi Sore:</strong> ${data.sesi_sore || data.sesi}</div>`
+                        }
+                    </div>
+                ` : '';
+                const chipsHtml = (typeof ProgramLatihanModule !== 'undefined' && data.latihan_fisik_ids && data.latihan_fisik_ids.length)
+                    ? `<p style="margin-bottom: 0.25rem;"><strong>Variasi Latihan Fisik Terkait (Klik untuk detail 5 atribut):</strong></p>${ProgramLatihanModule.renderExerciseChipsHtml(data.latihan_fisik_ids)}`
+                    : '';
+
                 document.getElementById('modalTitle').innerText = "Rincian Jadwal Latihan";
                 document.getElementById('modalBody').innerHTML = `
                     <p><strong>Tanggal:</strong> ${formattedDate}</p>
                     <p><strong>Sesi Waktu:</strong> ${data.sesi}</p>
                     <p><strong>Tempat:</strong> ${data.tempat}</p>
+                    ${faseInfo}
+                    ${testInfo}
+                    ${pagiSoreHtml}
                     <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
                     <p><strong>Pemanasan:</strong><br/>${data.pemanasan}</p>
-                    <p><strong>Latihan Penunjang/Fisik:</strong><br/>${penunjangHtml}</p>
+                    <p style="margin-bottom: 0.35rem;"><strong>Latihan Penunjang/Fisik:</strong></p>
+                    ${penunjangHtml}
                     <p style="margin-bottom: 0.35rem;"><strong>Latihan Utama:</strong></p>
                     ${utamaHtml}
-                    <p><strong>Simulasi / Game:</strong><br/>${data.simulasi}</p>
+                    ${chipsHtml}
+                    <p style="margin-top: 0.6rem;"><strong>Simulasi / Game:</strong><br/>${data.simulasi}</p>
                     <p><strong>Evaluasi & Pendinginan:</strong><br/>${data.evaluasi}</p>
                 `;
                 modal.classList.add('active');
@@ -3920,6 +4515,10 @@
                 let isDateUnlocked = false;
 
                 const requestDateUnlock = (e) => {
+                    if (!requireCoachAuth()) {
+                        e.preventDefault();
+                        return;
+                    }
                     if (!isDateUnlocked) {
                         e.preventDefault();
                         const confirmChange = confirm("Apakah Anda ingin mengubah tanggal kejuaraan?");
@@ -3946,6 +4545,7 @@
 
                 // Event Onchange: Simpan tanggal terbaru ke database
                 dateInput.addEventListener('change', async function () {
+                    if (!requireCoachAuth()) return;
                     const selectedDate = this.value; // YYYY-MM-DD
                     if (!selectedDate) return;
 
@@ -4074,9 +4674,14 @@
                 terdekat = sorted[sorted.length - 1];
             }
 
-            const dObj = new Date(terdekat.tanggal);
+            const dObj = new Date(terdekat.tanggal + 'T00:00:00');
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
             const formattedTanggal = dObj.toLocaleDateString('id-ID', options);
+
+            const btnKalender = document.getElementById('btnLihatKalenderTerdekat');
+            if (btnKalender) {
+                btnKalender.dataset.tanggal = terdekat.tanggal;
+            }
 
             container.innerHTML = `
                 <div style="background: var(--bg-body); border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.5rem; text-align: left; max-width: 800px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
