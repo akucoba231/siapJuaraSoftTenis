@@ -15,6 +15,7 @@
     const state = {
         programContainerId: 'program-latihan-root',
         variasiContainerId: 'variasi-latihan-root',
+        detailContainerId: 'variasi-latihan-detail-root',
         activeView: 'bulanan', // 'bulanan' | 'mingguan' | 'harian'
         filterMonth: 'all',
         filterWeek: 'all',
@@ -22,7 +23,9 @@
         filterDayType: 'all',
         searchQuery: '',
         varKategori: 'all',
-        varSearch: ''
+        varSearch: '',
+        activeExerciseId: null,
+        detailOriginSection: 'variasi-latihan'
     };
 
     function escapeHtml(str) {
@@ -111,7 +114,7 @@
             const ex = findExerciseById(id);
             if (!ex) return '';
             const shortName = ex.nama_latihan.split('(')[0].trim();
-            return `<button type="button" class="pl-ex-chip" onclick="ProgramLatihanModule.openExerciseModal('${ex.id_latihan}')" title="Klik untuk melihat 5 atribut lengkap">${escapeHtml(shortName)}</button>`;
+            return `<button type="button" class="pl-ex-chip" onclick="ProgramLatihanModule.openExerciseDetail('${ex.id_latihan}')" title="Klik untuk membuka halaman detail 5 atribut">${escapeHtml(shortName)}</button>`;
         }).filter(Boolean).join('');
         return chips ? `<div class="pl-ex-chip-row">${chips}</div>` : '';
     }
@@ -590,8 +593,8 @@
                             <div><strong>Alat:</strong> ${escapeHtml(ex.alat_latihan)}</div>
                             <div><strong>Dosis:</strong> ${escapeHtml(ex.dosis_latihan)}</div>
                         </div>
-                        <button type="button" class="vl-btn-detail" onclick="ProgramLatihanModule.openExerciseModal('${ex.id_latihan}')">
-                            Lihat 5 Atribut Lengkap &amp; Cara Melakukan &rarr;
+                        <button type="button" class="vl-btn-detail" onclick="ProgramLatihanModule.openExerciseDetail('${ex.id_latihan}', 'variasi-latihan')">
+                            Buka Halaman Detail (5 Atribut &amp; Panduan) &rarr;
                         </button>
                     </div>
                 </article>
@@ -631,65 +634,154 @@
         }
     }
 
-    // ===================== MODAL 5 ATRIBUT LATIHAN FISIK =====================
-    function openExerciseModal(id) {
-        const ex = findExerciseById(id);
-        if (!ex) return;
-        const modal = document.getElementById('exerciseDetailModal');
-        const titleEl = document.getElementById('exerciseModalTitle');
-        const bodyEl = document.getElementById('exerciseModalBody');
-        if (!modal || !titleEl || !bodyEl) return;
+    // ===================== HALAMAN DETAIL 5 ATRIBUT LATIHAN FISIK (1 KOLOM) =====================
+    function detectOriginSection() {
+        const activeSec = document.querySelector('.section.active');
+        if (activeSec && activeSec.id && activeSec.id !== 'variasi-latihan-detail') {
+            return activeSec.id;
+        }
+        return 'variasi-latihan';
+    }
 
-        const katObj = getKategori().find(k => k.id === ex.kategori) || { ikon: '🏋️', warna: '#1e3a8a' };
+    function updateDetailNavigationControls(ex) {
+        const breadcrumbEl = document.getElementById('vlDetailBreadcrumb');
+        if (breadcrumbEl && ex) {
+            breadcrumbEl.textContent = `Variasi Latihan Fisik > ${ex.kategori} > ${ex.nama_latihan}`;
+        }
+
+        const originBtn = document.getElementById('vlDetailOriginBackBtn');
+        if (originBtn) {
+            if (state.detailOriginSection && state.detailOriginSection !== 'variasi-latihan') {
+                const originLabels = {
+                    'program-latihan': '← Kembali ke Program Latihan',
+                    'jadwal': '← Kembali ke Jadwal'
+                };
+                originBtn.textContent = originLabels[state.detailOriginSection] || '← Kembali ke Halaman Sebelumnya';
+                originBtn.style.display = 'inline-flex';
+            } else {
+                originBtn.style.display = 'none';
+            }
+        }
+    }
+
+    function renderExerciseDetailPage(ex) {
+        const container = document.getElementById(state.detailContainerId);
+        if (!container || !ex) return;
+
+        const katObj = getKategori().find(k => k.id === ex.kategori) || { ikon: '🏋️', warna: '#1e3a8a', nama: ex.kategori };
 
         const imgBlock = ex.gambar_latihan
-            ? `<img src="${escapeHtml(ex.gambar_latihan)}" alt="${escapeHtml(ex.nama_latihan)}" style="width:100%; border-radius:10px; max-height:240px; object-fit:cover;">`
+            ? `<img src="${escapeHtml(ex.gambar_latihan)}" alt="${escapeHtml(ex.nama_latihan)}" class="vl-detail-img-real">`
             : `<div class="vl-modal-ph">
-                    <span style="font-size:2rem;">${katObj.ikon}</span>
-                    <strong>Placeholder Gambar Latihan</strong>
-                    <small>Isi <code>gambar_latihan</code> di <code>dataLatihanFisik.js</code> (ID: <code>${escapeHtml(ex.id_latihan)}</code>)</small>
+                    <span style="font-size:2.1rem;">${katObj.ikon}</span>
+                    <strong>Gambar Peragaan Belum Tersedia</strong>
+                    <small>Dokumentasi foto gerakan latihan akan ditampilkan di sini.</small>
                </div>`;
 
         const vidBlock = ex.video_latihan
-            ? `<video controls style="width:100%; border-radius:10px;" src="${escapeHtml(ex.video_latihan)}"></video>`
+            ? `<video controls class="vl-detail-video" src="${escapeHtml(ex.video_latihan)}"></video>`
             : `<div class="vl-modal-ph video">
-                    <span style="font-size:1.5rem;">&#127909;</span>
-                    <strong>Placeholder Video Peragaan</strong>
-                    <small>Isi <code>video_latihan</code> di <code>dataLatihanFisik.js</code> (ID: <code>${escapeHtml(ex.id_latihan)}</code>)</small>
+                    <span style="font-size:1.7rem;">&#127909;</span>
+                    <strong>Video Peragaan Belum Tersedia</strong>
+                    <small>Video demonstrasi gerakan latihan akan ditampilkan di sini.</small>
                </div>`;
 
-        titleEl.innerText = `Detail Latihan Fisik — ${ex.kategori}`;
-        bodyEl.innerHTML = `
-            <div class="vl-detail-stack">
-                <div class="vl-modal-media-grid">${imgBlock}${vidBlock}</div>
+        container.innerHTML = `
+            <div class="pl-wrapper">
+                <article class="vl-detail-page-card">
+                    <header class="vl-detail-header">
+                        <span class="pl-badge" style="background:${katObj.warna}18; color:${katObj.warna}; font-size:0.84rem; padding:0.32rem 0.8rem;">
+                            ${katObj.ikon} ${escapeHtml(katObj.nama || ex.kategori)}
+                        </span>
+                        <h2 class="vl-detail-title">${escapeHtml(ex.nama_latihan)}</h2>
+                    </header>
 
-                <div class="vl-attr-box">
-                    <span class="vl-attr-tag">1. Nama Latihan</span>
-                    <h4 style="margin:0; font-size:1.08rem;">${escapeHtml(ex.nama_latihan)}</h4>
-                </div>
-                <div class="vl-attr-box">
-                    <span class="vl-attr-tag">2. Tujuan Latihan</span>
-                    <p style="margin:0;">${escapeHtml(ex.tujuan_latihan)}</p>
-                </div>
-                <div class="vl-attr-box">
-                    <span class="vl-attr-tag">3. Alat &amp; Media Latihan</span>
-                    <p style="margin:0;">${escapeHtml(ex.alat_latihan)}</p>
-                </div>
-                <div class="vl-attr-box">
-                    <span class="vl-attr-tag">4. Gerak Latihan &amp; Dosis</span>
-                    <p style="margin:0;">${escapeHtml(ex.gerak_latihan)}</p>
-                    <div class="vl-dosis-pill">&#9201;&#65039; ${escapeHtml(ex.dosis_latihan)}</div>
-                </div>
-                <div class="vl-attr-box">
-                    <span class="vl-attr-tag">5. Cara Melakukan Latihan</span>
-                    <ol class="vl-steps-ol">
-                        ${(ex.cara_melakukan || []).map(st => `<li>${escapeHtml(st)}</li>`).join('')}
-                    </ol>
-                </div>
-                <div style="font-size:0.78rem; color:#64748b;">Referensi: ${escapeHtml(ex.sumber)} &middot; ID: <code>${escapeHtml(ex.id_latihan)}</code></div>
+                    <div class="vl-detail-stack">
+                        <div class="vl-detail-media-stack">
+                            ${imgBlock}
+                            ${vidBlock}
+                        </div>
+
+                        <div class="vl-attr-box">
+                            <span class="vl-attr-tag">1. Nama Latihan</span>
+                            <h4 style="margin:0; font-size:1.08rem; color: var(--text-dark);">${escapeHtml(ex.nama_latihan)}</h4>
+                        </div>
+                        <div class="vl-attr-box">
+                            <span class="vl-attr-tag">2. Tujuan Latihan</span>
+                            <p style="margin:0; line-height:1.6;">${escapeHtml(ex.tujuan_latihan)}</p>
+                        </div>
+                        <div class="vl-attr-box">
+                            <span class="vl-attr-tag">3. Alat &amp; Media Latihan</span>
+                            <p style="margin:0; line-height:1.6;">${escapeHtml(ex.alat_latihan)}</p>
+                        </div>
+                        <div class="vl-attr-box">
+                            <span class="vl-attr-tag">4. Gerak Latihan &amp; Dosis</span>
+                            <p style="margin:0; line-height:1.6;">${escapeHtml(ex.gerak_latihan)}</p>
+                            <div class="vl-dosis-pill">&#9201;&#65039; ${escapeHtml(ex.dosis_latihan)}</div>
+                        </div>
+                        <div class="vl-attr-box">
+                            <span class="vl-attr-tag">5. Cara Melakukan Latihan</span>
+                            <ol class="vl-steps-ol">
+                                ${(ex.cara_melakukan || []).map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="vl-detail-footer-actions">
+                        <button type="button" class="btn-back" onclick="ProgramLatihanModule.goBackToVariasi()">
+                            &#8592; Kembali ke Variasi Latihan Fisik
+                        </button>
+                    </div>
+                </article>
             </div>
         `;
-        modal.classList.add('active');
+    }
+
+    function openExerciseDetail(id, originSection = null) {
+        const ex = findExerciseById(id);
+        if (!ex) return;
+
+        // Pastikan modal lain (misal modal kalender) tertutup saat berpindah ke halaman detail
+        if (typeof global.hideModal === 'function') {
+            try { global.hideModal(); } catch (e) {}
+        }
+        closeExerciseModal();
+
+        state.activeExerciseId = ex.id_latihan;
+        state.detailOriginSection = originSection || detectOriginSection();
+
+        updateDetailNavigationControls(ex);
+        renderExerciseDetailPage(ex);
+
+        if (typeof global.navigateTo === 'function') {
+            global.navigateTo('variasi-latihan-detail');
+        }
+    }
+
+    function renderCurrentExerciseDetail() {
+        const fallback = getVariasi()[0];
+        const ex = (state.activeExerciseId && findExerciseById(state.activeExerciseId)) || fallback;
+        if (!ex) return;
+        updateDetailNavigationControls(ex);
+        renderExerciseDetailPage(ex);
+    }
+
+    function goBackToVariasi() {
+        closeExerciseModal();
+        if (typeof global.navigateTo === 'function') {
+            global.navigateTo('variasi-latihan');
+        }
+    }
+
+    function goBackToOrigin() {
+        const target = state.detailOriginSection || 'variasi-latihan';
+        if (typeof global.navigateTo === 'function') {
+            global.navigateTo(target);
+        }
+    }
+
+    function openExerciseModal(id, originSection = null) {
+        openExerciseDetail(id, originSection);
     }
 
     function closeExerciseModal() {
@@ -749,6 +841,10 @@
             renderVariasi();
         },
         renderExerciseChipsHtml,
+        openExerciseDetail,
+        renderCurrentExerciseDetail,
+        goBackToVariasi,
+        goBackToOrigin,
         openExerciseModal,
         closeExerciseModal
     };
