@@ -345,13 +345,24 @@ function renderGrafikRiwayat() {
 
     const selectedMateri = selectMateri.val();
 
-    // 2. Render Line Chart (Filtered by Dropdown)
+    // 2. Render Line Chart (Filtered by Dropdown) — dimampatkan agar pas di kontainer
     const lineDataFiltered = chartData.filter(d => d.materi_latihan === selectedMateri);
-    const lineLabels = lineDataFiltered.map(d => d.tanggal_latihan);
-    const lineNilai = lineDataFiltered.map(d => parseInt(d.nilai));
+    const compactedLine = typeof compactDailyOrWeeklySeries === 'function'
+        ? compactDailyOrWeeklySeries(lineDataFiltered.map(d => ({
+            tanggal: d.tanggal_latihan,
+            nilai: parseInt(d.nilai)
+        })), ['nilai'], 38)
+        : lineDataFiltered.map(d => ({ label: d.tanggal_latihan, values: { nilai: parseInt(d.nilai) }, count: 1 }));
+
+    const lineLabels = compactedLine.map(p => p.label);
+    const lineNilai = compactedLine.map(p => p.values.nilai);
 
     if (window.myPerkembanganChart) {
         window.myPerkembanganChart.destroy();
+    }
+
+    if (typeof setChartHorizontalScrollWidth === 'function') {
+        setChartHorizontalScrollWidth('perkembanganChartInner', 520);
     }
 
     const ctxLine = document.getElementById('perkembanganChart');
@@ -367,7 +378,8 @@ function renderGrafikRiwayat() {
                     backgroundColor: 'rgba(6, 95, 70, 0.1)',
                     borderWidth: 2,
                     pointBackgroundColor: '#f59e0b',
-                    pointRadius: 5,
+                    pointRadius: lineLabels.length > 28 ? 2.5 : 4.5,
+                    pointHoverRadius: 6,
                     fill: true,
                     tension: 0.3
                 }]
@@ -376,6 +388,9 @@ function renderGrafikRiwayat() {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
+                    x: {
+                        ticks: { autoSkip: true, maxTicksLimit: 12, maxRotation: 35, minRotation: 0 }
+                    },
                     y: {
                         beginAtZero: true,
                         max: 5,
@@ -389,22 +404,24 @@ function renderGrafikRiwayat() {
         });
     }
 
-    // 3. Render Radar Chart (Latest score for each unique materi)
+    // 3. Render Radar Chart (Dilewati jika card disembunyikan)
+    if (window.myRadarChart) {
+        window.myRadarChart.destroy();
+    }
+
+    const radarCard = document.getElementById('radarChartCard');
+    const ctxRadar = document.getElementById('profilAtletChart');
+    const isRadarHidden = radarCard && radarCard.style.display === 'none';
+
     const latestScores = {};
     chartData.forEach(d => {
-        // Karena data sudah di-sort Ascending (lama ke baru), maka iterasi ke depan akan mereplace dengan yang terbaru
         latestScores[d.materi_latihan] = parseInt(d.nilai);
     });
 
     const radarLabels = Object.keys(latestScores);
     const radarData = Object.values(latestScores);
 
-    if (window.myRadarChart) {
-        window.myRadarChart.destroy();
-    }
-
-    const ctxRadar = document.getElementById('profilAtletChart');
-    if (ctxRadar && radarLabels.length > 0) {
+    if (!isRadarHidden && ctxRadar && radarLabels.length > 0) {
         window.myRadarChart = new Chart(ctxRadar, {
             type: 'radar',
             data: {
@@ -475,66 +492,85 @@ function renderProfilGrafik(id_atlet) {
         renderRiwayatLatihanGrafik(id_atlet);
     }
 
-    // 3. Render Radar Chart: canvas profilAtletChartPelatih (Nilai terbaru dari field teknik per materi)
-    const latestScores = {};
-    chartData.forEach(d => {
-        latestScores[getMateriName(d)] = getTeknikScore(d);
-    });
-
-    const radarLabels = Object.keys(latestScores);
-    const radarData = Object.values(latestScores);
-
+    // 3. Radar Chart disembunyikan pada UI baru, hancurkan instance lama jika ada
     if (window.myRadarChartPelatih) {
         window.myRadarChartPelatih.destroy();
+        window.myRadarChartPelatih = null;
     }
 
+    const radarCardPelatih = document.getElementById('radarChartCardPelatih');
     const ctxRadar = document.getElementById('profilAtletChartPelatih');
-    if (ctxRadar && radarLabels.length > 0) {
-        window.myRadarChartPelatih = new Chart(ctxRadar, {
-            type: 'radar',
-            data: {
-                labels: radarLabels,
-                datasets: [{
-                    label: 'Profil Penguasaan Teknik Terkini',
-                    data: radarData,
-                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                    borderColor: 'rgba(59, 130, 246, 1)',
-                    pointBackgroundColor: 'rgba(59, 130, 246, 1)',
-                    pointBorderColor: '#fff',
-                    pointHoverBackgroundColor: '#fff',
-                    pointHoverBorderColor: 'rgba(59, 130, 246, 1)'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    r: {
-                        angleLines: { display: true },
-                        suggestedMin: 0,
-                        suggestedMax: 5,
-                        ticks: { stepSize: 1 }
+    if (radarCardPelatih && radarCardPelatih.style.display !== 'none' && ctxRadar) {
+        const latestScores = {};
+        chartData.forEach(d => {
+            latestScores[getMateriName(d)] = getTeknikScore(d);
+        });
+        const radarLabels = Object.keys(latestScores);
+        const radarData = Object.values(latestScores);
+        if (radarLabels.length > 0) {
+            window.myRadarChartPelatih = new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: radarLabels,
+                    datasets: [{
+                        label: 'Profil Penguasaan Teknik Terkini',
+                        data: radarData,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        pointBackgroundColor: 'rgba(59, 130, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(59, 130, 246, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 5,
+                            ticks: { stepSize: 1 }
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
     }
 
-    // 4. Render Line Chart 4 Parameter Kesiapan: canvas chartKesiapanAtletPelatih (Fisik, Teknik, Mental, Intensitas / 2)
+    // 4. Render Line Chart Parameter Kesiapan (Fisik & Intensitas RPE) — hanya jika panel grafik aktif tampil
     if (window.myKesiapanChartPelatih) {
         window.myKesiapanChartPelatih.destroy();
+        window.myKesiapanChartPelatih = null;
     }
 
+    const latihanGrafikView = document.getElementById('latihanGrafikView');
+    const isLatihanGrafikHidden = latihanGrafikView && latihanGrafikView.style.display === 'none';
     const ctxKesiapan = document.getElementById('chartKesiapanAtletPelatih');
-    if (ctxKesiapan && chartData.length > 0) {
-        const kesiapanLabels = chartData.map(d => d.tanggal || d.tanggal_latihan);
-        const dataFisik = chartData.map(d => (d.fisik !== null && !isNaN(d.fisik) && d.fisik !== undefined) ? parseInt(d.fisik) : 3);
-        const dataTeknik = chartData.map(d => getTeknikScore(d));
-        const dataMental = chartData.map(d => (d.mental !== null && !isNaN(d.mental) && d.mental !== undefined) ? parseInt(d.mental) : 3);
-        const dataIntensitas = chartData.map(d => {
-            const raw = (d.intensitas !== null && !isNaN(d.intensitas) && d.intensitas !== undefined) ? parseFloat(d.intensitas) : 5;
-            return parseFloat((raw / 2).toFixed(1));
-        });
+    if (!isLatihanGrafikHidden && ctxKesiapan && chartData.length > 0) {
+        const rawEntries = chartData
+            .map(d => {
+                const tgl = (d.tanggal || d.tanggal_latihan || '').toString().trim();
+                if (!tgl) return null;
+                const fVal = (d.fisik !== null && !isNaN(d.fisik) && d.fisik !== undefined) ? parseFloat(d.fisik) : 3;
+                const iVal = (d.intensitas !== null && !isNaN(d.intensitas) && d.intensitas !== undefined) ? parseFloat(d.intensitas) / 2 : 2.5;
+                return {
+                    tanggal: tgl,
+                    fisik: fVal,
+                    intensitas: iVal,
+                    materi: getMateriName(d)
+                };
+            })
+            .filter(Boolean);
+
+        const compactedPoints = compactDailyOrWeeklySeries(rawEntries, ['fisik', 'intensitas'], 38);
+        const kesiapanLabels = compactedPoints.map(p => p.label);
+        const dataFisik = compactedPoints.map(p => p.values.fisik);
+        const dataIntensitas = compactedPoints.map(p => p.values.intensitas);
+        const ptRadius = compactedPoints.length > 28 ? 2.5 : 4;
+
+        setChartHorizontalScrollWidth('kesiapanChartInnerPelatih', 540);
 
         window.myKesiapanChartPelatih = new Chart(ctxKesiapan, {
             type: 'line',
@@ -542,40 +578,17 @@ function renderProfilGrafik(id_atlet) {
                 labels: kesiapanLabels,
                 datasets: [
                     {
-                        label: 'Fisik (Zona HR 1-5)',
+                        label: 'Fisik (Skala 1-5)',
                         data: dataFisik,
                         borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
                         borderWidth: 2.5,
                         pointBackgroundColor: '#10b981',
                         pointBorderColor: '#fff',
-                        pointRadius: 5,
+                        pointRadius: ptRadius,
+                        pointHoverRadius: 6,
                         fill: false,
-                        tension: 0.3
-                    },
-                    {
-                        label: 'Teknik (Skala 1-5)',
-                        data: dataTeknik,
-                        borderColor: '#3b82f6',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderWidth: 2.5,
-                        pointBackgroundColor: '#3b82f6',
-                        pointBorderColor: '#fff',
-                        pointRadius: 5,
-                        fill: false,
-                        tension: 0.3
-                    },
-                    {
-                        label: 'Mental (Skala 1-5)',
-                        data: dataMental,
-                        borderColor: '#eab308',
-                        backgroundColor: 'rgba(234, 179, 8, 0.1)',
-                        borderWidth: 2.5,
-                        pointBackgroundColor: '#eab308',
-                        pointBorderColor: '#fff',
-                        pointRadius: 5,
-                        fill: false,
-                        tension: 0.3
+                        tension: 0.25
                     },
                     {
                         label: 'Intensitas (RPE / 2)',
@@ -586,15 +599,17 @@ function renderProfilGrafik(id_atlet) {
                         borderDash: [5, 4],
                         pointBackgroundColor: '#ef4444',
                         pointBorderColor: '#fff',
-                        pointRadius: 5,
+                        pointRadius: ptRadius,
+                        pointHoverRadius: 6,
                         fill: false,
-                        tension: 0.3
+                        tension: 0.25
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
                 scales: {
                     y: {
                         beginAtZero: true,
@@ -602,13 +617,19 @@ function renderProfilGrafik(id_atlet) {
                         ticks: { stepSize: 1 },
                         title: {
                             display: true,
-                            text: 'Skala Nilai (Maks 5)'
+                            text: 'Rata-rata Skala (Maks 5)'
                         }
                     },
                     x: {
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 12,
+                            maxRotation: 35,
+                            minRotation: 0
+                        },
                         title: {
                             display: true,
-                            text: 'Tanggal Sesi Latihan'
+                            text: compactedPoints[0] && compactedPoints[0].isGrouped ? 'Periode Mingguan Sesi Latihan' : 'Tanggal Sesi Latihan'
                         }
                     }
                 },
@@ -618,12 +639,15 @@ function renderProfilGrafik(id_atlet) {
                         callbacks: {
                             title: function(context) {
                                 const idx = context[0].dataIndex;
-                                const item = chartData[idx];
-                                return `${item.tanggal || item.tanggal_latihan} | Materi: ${getMateriName(item)}`;
+                                const pt = compactedPoints[idx];
+                                const rangeText = pt.startDate !== pt.endDate ? `${pt.startDate} s.d. ${pt.endDate}` : pt.startDate;
+                                const previewMateri = pt.materiList.slice(0, 3).join(', ');
+                                const extra = pt.materiList.length > 3 ? ` (+${pt.materiList.length - 3} materi)` : '';
+                                return `${rangeText} (${pt.count} evaluasi${previewMateri ? ': ' + previewMateri + extra : ''})`;
                             },
                             label: function(context) {
                                 if (context.dataset.label.includes('Intensitas')) {
-                                    const rawRpe = Math.round(context.parsed.y * 2);
+                                    const rawRpe = parseFloat((context.parsed.y * 2).toFixed(1));
                                     return ` Intensitas: RPE ${rawRpe}/10 (Normalisasi: ${context.parsed.y}/5)`;
                                 }
                                 return ` ${context.dataset.label}: ${context.parsed.y} / 5`;
@@ -634,6 +658,340 @@ function renderProfilGrafik(id_atlet) {
             }
         });
     }
+
+    // 5. Render Grafik & Ringkasan Tes Fisik 3 Fase (Bleep Test / tabel_tes_fisik)
+    if (typeof renderTesFisikGrafik === 'function') {
+        renderTesFisikGrafik(id_atlet);
+    }
+}
+
+/**
+ * Mengelompokkan data per tanggal lalu memampatkan ke rentang mingguan/2-mingguan
+ * apabila jumlah titik melebihi batas agar grafik pas di layar tanpa scroll panjang.
+ */
+function compactDailyOrWeeklySeries(entries, numericKeys, maxPoints = 38) {
+    const dailyMap = new Map();
+    entries.forEach(item => {
+        const tgl = (item.tanggal || '').toString().trim();
+        if (!tgl) return;
+        if (!dailyMap.has(tgl)) {
+            const sums = {};
+            numericKeys.forEach(k => { sums[k] = 0; });
+            dailyMap.set(tgl, { tanggal: tgl, sums, count: 0, materiList: [] });
+        }
+        const bucket = dailyMap.get(tgl);
+        numericKeys.forEach(k => {
+            const v = parseFloat(item[k]);
+            if (!isNaN(v)) bucket.sums[k] += v;
+        });
+        bucket.count += 1;
+        if (item.materi && !bucket.materiList.includes(item.materi)) {
+            bucket.materiList.push(item.materi);
+        }
+    });
+
+    const daily = Array.from(dailyMap.values()).sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+    if (daily.length <= maxPoints) {
+        return daily.map(b => {
+            const values = {};
+            numericKeys.forEach(k => { values[k] = parseFloat((b.sums[k] / b.count).toFixed(2)); });
+            return {
+                label: b.tanggal,
+                startDate: b.tanggal,
+                endDate: b.tanggal,
+                count: b.count,
+                materiList: b.materiList,
+                isGrouped: false,
+                values
+            };
+        });
+    }
+
+    // Kelompokkan per 7 hari (atau 14 hari jika masih melebihi maxPoints)
+    const groupDays = Math.ceil(daily.length / maxPoints) > 1 && daily.length > 75 ? 14 : 7;
+    const minTime = new Date(daily[0].tanggal).getTime();
+    const msPerBucket = groupDays * 86400000;
+    const periodMap = new Map();
+
+    daily.forEach(d => {
+        const t = new Date(d.tanggal).getTime();
+        const idx = Math.floor((t - minTime) / msPerBucket);
+        if (!periodMap.has(idx)) {
+            const sums = {};
+            numericKeys.forEach(k => { sums[k] = 0; });
+            periodMap.set(idx, {
+                startDate: d.tanggal,
+                endDate: d.tanggal,
+                sums,
+                count: 0,
+                materiList: []
+            });
+        }
+        const p = periodMap.get(idx);
+        p.endDate = d.tanggal;
+        numericKeys.forEach(k => { p.sums[k] += d.sums[k]; });
+        p.count += d.count;
+        d.materiList.forEach(m => {
+            if (!p.materiList.includes(m)) p.materiList.push(m);
+        });
+    });
+
+    const shortMonth = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return Array.from(periodMap.values()).map(p => {
+        const dt = new Date(p.startDate);
+        const label = isNaN(dt.getTime()) ? p.startDate : `${dt.getDate()} ${shortMonth[dt.getMonth()]} '${String(dt.getFullYear()).slice(-2)}`;
+        const values = {};
+        numericKeys.forEach(k => { values[k] = parseFloat((p.sums[k] / p.count).toFixed(2)); });
+        return {
+            label,
+            startDate: p.startDate,
+            endDate: p.endDate,
+            count: p.count,
+            materiList: p.materiList,
+            isGrouped: true,
+            values
+        };
+    });
+}
+
+/**
+ * Menjaga lebar minimum responsif kontainer chart tanpa memanjangkan scroll berlebihan.
+ */
+function setChartHorizontalScrollWidth(innerElId, minBaseWidth = 540) {
+    const innerEl = document.getElementById(innerElId);
+    if (!innerEl) return;
+    innerEl.style.minWidth = `${minBaseWidth}px`;
+    innerEl.style.width = '100%';
+}
+
+/**
+ * Mengambil & mengurutkan data tes fisik milik seorang atlet (Initial -> Mid -> Final -> Tanggal).
+ */
+async function getSortedTesFisikByAtlet(id_atlet) {
+    if (!id_atlet) return [];
+    const phaseOrder = { 'Initial Test': 1, 'Mid Test': 2, 'Final Test': 3 };
+    let records = (typeof dataTesFisik !== 'undefined' && Array.isArray(dataTesFisik))
+        ? dataTesFisik.filter(r => r.id_atlet === id_atlet)
+        : [];
+
+    if (records.length === 0 && window.tesFisikApi && typeof window.tesFisikApi.getWhere === 'function') {
+        try {
+            const fetched = await window.tesFisikApi.getWhere('id_atlet', id_atlet);
+            if (Array.isArray(fetched) && fetched.length > 0) {
+                records = fetched;
+                if (typeof dataTesFisik !== 'undefined' && Array.isArray(dataTesFisik)) {
+                    fetched.forEach(item => {
+                        if (!dataTesFisik.some(existing => existing.id_tes === item.id_tes)) {
+                            dataTesFisik.push(item);
+                        }
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn('Gagal memuat data tes fisik dari API:', err);
+        }
+    }
+
+    return [...records].sort((a, b) => {
+        const oa = phaseOrder[a.periode_tes] || 99;
+        const ob = phaseOrder[b.periode_tes] || 99;
+        if (oa !== ob) return oa - ob;
+        return new Date(a.tanggal_tes) - new Date(b.tanggal_tes);
+    });
+}
+
+/**
+ * Mengambil dan merender grafik hasil Tes Fisik 3 Fase (Initial, Mid, Final Test)
+ * pada halaman Profil Atlet (fokus grafik & ringkasan progres).
+ */
+async function renderTesFisikGrafik(id_atlet) {
+    if (!id_atlet) return;
+
+    const tesGrafikView = document.getElementById('tesFisikGrafikView');
+    if (tesGrafikView && tesGrafikView.style.display === 'none') {
+        if (window.myTesFisikChartPelatih) {
+            window.myTesFisikChartPelatih.destroy();
+            window.myTesFisikChartPelatih = null;
+        }
+        return;
+    }
+
+    const summaryEl = document.getElementById('tesFisikSummaryPelatih');
+    const ctxTes = document.getElementById('chartTesFisikPelatih');
+    if (!ctxTes) return;
+
+    const records = await getSortedTesFisikByAtlet(id_atlet);
+    const activeAtletId = (typeof siswaIni !== 'undefined' && siswaIni) ? siswaIni : (typeof currentViewedAtletId !== 'undefined' ? currentViewedAtletId : null);
+    if (activeAtletId && activeAtletId !== id_atlet) {
+        return;
+    }
+
+    if (window.myTesFisikChartPelatih) {
+        window.myTesFisikChartPelatih.destroy();
+        window.myTesFisikChartPelatih = null;
+    }
+
+    if (records.length === 0) {
+        if (summaryEl) {
+            summaryEl.innerHTML = `
+                <div style="grid-column: 1 / -1; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 1rem; text-align: center; color: #64748b; font-size: 0.9rem;">
+                    Belum ada data Tes Fisik 3 Fase untuk atlet ini (pastikan tabel <code>tabel_tes_fisik</code> sudah diimpor dan endpoint backend aktif).
+                </div>`;
+        }
+        return;
+    }
+
+    const first = records[0];
+    const last = records[records.length - 1];
+    const calcDeltaPct = (v1, v2, lowerIsBetter = false) => {
+        const n1 = parseFloat(v1);
+        const n2 = parseFloat(v2);
+        if (!n1 || isNaN(n1) || isNaN(n2)) return '-';
+        const pct = ((n2 - n1) / n1) * 100;
+        const improved = lowerIsBetter ? pct < 0 : pct > 0;
+        const sign = pct > 0 ? '+' : '';
+        const color = improved ? '#059669' : '#dc2626';
+        return `<span style="color: ${color}; font-weight: 700;">${sign}${pct.toFixed(1)}%</span>`;
+    };
+
+    if (summaryEl) {
+        summaryEl.innerHTML = `
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 0.85rem 1rem;">
+                <div style="font-size: 0.78rem; color: #047857; font-weight: 700;">VO2Max (20m Bleep Test)</div>
+                <div style="font-size: 1.15rem; font-weight: 700; color: #064e3b; margin-top: 0.2rem;">${first.vo2max ?? '-'} &rarr; ${last.vo2max ?? '-'} <span style="font-size: 0.8rem; font-weight: 500;">ml/kg/min</span></div>
+                <div style="font-size: 0.8rem; margin-top: 0.2rem;">Peningkatan: ${calcDeltaPct(first.vo2max, last.vo2max, false)}</div>
+            </div>
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0.85rem 1rem;">
+                <div style="font-size: 0.78rem; color: #1d4ed8; font-weight: 700;">Capaian Level Bleep Test</div>
+                <div style="font-size: 1.15rem; font-weight: 700; color: #1e3a8a; margin-top: 0.2rem;">${first.bleep_level || '-'} &rarr; ${last.bleep_level || '-'}</div>
+                <div style="font-size: 0.8rem; color: #475569; margin-top: 0.2rem;">Daya Tahan Kardiorespirasi</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.85rem 1rem;">
+                <div style="font-size: 0.78rem; color: #475569; font-weight: 700;">Periode Pengujian</div>
+                <div style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-top: 0.2rem;">${records.length} Sesi Tes</div>
+                <div style="font-size: 0.8rem; color: #64748b; margin-top: 0.2rem;">${first.periode_tes || '-'} &rarr; ${last.periode_tes || '-'}</div>
+            </div>`;
+    }
+
+    const labels = records.map(r => `${r.periode_tes || 'Tes'} (${r.tanggal_tes || '-'})`);
+    const values = records.map(r => (r.vo2max !== null && r.vo2max !== undefined) ? parseFloat(r.vo2max) : null);
+
+    setChartHorizontalScrollWidth('tesFisikChartInnerPelatih', 480);
+
+    window.myTesFisikChartPelatih = new Chart(ctxTes, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'VO2Max — 20m Bleep Test (ml/kg/min)',
+                data: values,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5, 150, 105, 0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: ['#0284c7', '#f59e0b', '#059669'],
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 7,
+                pointHoverRadius: 9,
+                fill: true,
+                tension: 0.25
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    grace: '15%',
+                    title: {
+                        display: true,
+                        text: 'VO2Max (ml/kg/min)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Periode 20m Bleep Test (3 Fase)'
+                    }
+                }
+            },
+            plugins: {
+                legend: { position: 'top', align: 'center' },
+                tooltip: {
+                    callbacks: {
+                        afterBody: function(context) {
+                            const idx = context[0].dataIndex;
+                            const rec = records[idx];
+                            if (!rec) return [];
+                            const lines = [
+                                `Level Bleep Test: ${rec.bleep_level || '-'}`,
+                                `VO2Max: ${rec.vo2max ?? '-'} ml/kg/min`
+                            ];
+                            if (rec.catatan) lines.push(`Catatan: ${rec.catatan}`);
+                            return lines;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+/**
+ * Merender tabel Hasil Tes Fisik (tabel_tes_fisik) di halaman Riwayat Latihan Atlet
+ * lengkap dengan aksi Edit (PUT) & Hapus (DELETE).
+ */
+async function renderTesFisikTable(id_atlet) {
+    const tableContainer = document.getElementById('tesFisikTableContainerRiwayat');
+    if (!tableContainer || !id_atlet) return;
+
+    const records = await getSortedTesFisikByAtlet(id_atlet);
+    if (records.length === 0) {
+        tableContainer.innerHTML = `
+            <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 1rem; text-align: center; color: #64748b; font-size: 0.9rem;">
+                Belum ada data Tes Fisik untuk atlet ini. Klik tombol <strong>+ Lakukan Penilaian</strong> di kanan atas untuk menambahkan data.
+            </div>`;
+        return;
+    }
+
+    const rowsHtml = records.map(r => `
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+            <td style="padding: 0.55rem 0.7rem; font-weight: 600; color: var(--text-dark); white-space: nowrap;">${r.periode_tes || '-'}</td>
+            <td style="padding: 0.55rem 0.7rem; white-space: nowrap;">${r.tanggal_tes || '-'}</td>
+            <td style="padding: 0.55rem 0.7rem; white-space: nowrap;"><strong style="color: #047857;">${r.vo2max ?? '-'}</strong> <span style="font-size: 0.76rem; color: #1d4ed8;">(${r.bleep_level || '-'})</span></td>
+            <td style="padding: 0.55rem 0.7rem;">${r.agility_detik ?? '-'}</td>
+            <td style="padding: 0.55rem 0.7rem;">${r.speed_detik ?? '-'}</td>
+            <td style="padding: 0.55rem 0.7rem;">${r.flexibility_cm ?? '-'}</td>
+            <td style="padding: 0.55rem 0.7rem;">${r.power_meter ?? '-'}</td>
+            <td style="padding: 0.55rem 0.7rem;">${r.strength_reps ?? '-'}</td>
+            <td style="padding: 0.55rem 0.7rem; font-size: 0.82rem; color: #475569; min-width: 150px;">${r.catatan || '-'}</td>
+            <td data-coach-only style="padding: 0.55rem 0.7rem; white-space: nowrap;">
+                <div style="display: flex; gap: 0.4rem;">
+                    <button type="button" class="btn" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; background: var(--secondary); color: #fff; border: none; border-radius: 5px; cursor: pointer;" onclick="editTesFisik('${r.id_tes}')">Edit</button>
+                    <button type="button" class="btn" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; background: #dc2626; color: #fff; border: none; border-radius: 5px; cursor: pointer;" onclick="hapusTesFisik('${r.id_tes}', '${r.id_atlet}')">Hapus</button>
+                </div>
+            </td>
+        </tr>`).join('');
+
+    tableContainer.innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+            <thead>
+                <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: var(--text-dark);">
+                    <th style="padding: 0.6rem 0.7rem;">Fase Tes</th>
+                    <th style="padding: 0.6rem 0.7rem;">Tanggal</th>
+                    <th style="padding: 0.6rem 0.7rem;">Daya Tahan (VO2Max / Bleep)</th>
+                    <th style="padding: 0.6rem 0.7rem;">Kelincahan (s)</th>
+                    <th style="padding: 0.6rem 0.7rem;">Kecepatan (s)</th>
+                    <th style="padding: 0.6rem 0.7rem;">Fleksibilitas (cm)</th>
+                    <th style="padding: 0.6rem 0.7rem;">Daya Ledak (m)</th>
+                    <th style="padding: 0.6rem 0.7rem;">Kekuatan (reps)</th>
+                    <th style="padding: 0.6rem 0.7rem;">Catatan</th>
+                    <th data-coach-only style="padding: 0.6rem 0.7rem;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>`;
 }
 
 // ---------------- ALUR EDIT DAN HAPUS LATIHAN ----------------
@@ -739,9 +1097,24 @@ let dtAtlet = null;
 let dtNilai = null;
 let dtProfilNilai = null;
 
+function syncCoachDataTableColumns() {
+    const isCoach = (typeof pelatih !== 'undefined' && pelatih === true);
+    try {
+        if (dtAtlet) dtAtlet.column(3).visible(isCoach, false).columns.adjust().draw(false);
+    } catch (e) {}
+    try {
+        if (dtNilai) dtNilai.column(3).visible(isCoach, false).columns.adjust().draw(false);
+    } catch (e) {}
+    try {
+        if (dtProfilNilai) dtProfilNilai.column(6).visible(isCoach, false).columns.adjust().draw(false);
+    } catch (e) {}
+}
+
 function renderTabelManajemenAtlet() {
+    const isCoach = (typeof pelatih !== 'undefined' && pelatih === true);
     if (dtAtlet) {
         dtAtlet.clear().rows.add(dataAtlet).draw();
+        dtAtlet.column(3).visible(isCoach);
         return;
     }
     
@@ -754,12 +1127,12 @@ function renderTabelManajemenAtlet() {
             },
             { data: 'nama_atlet' },
             { data: 'club' },
-            { data: 'ttl' },
+            { data: 'ttl', visible: isCoach },
             { 
                 data: null,
                 render: function (data, type, row) {
                     return `<button class="btn" style="padding: 0.5rem 1.5rem; font-size: 0.8rem; margin: 0.5vmin;" onclick="lihatProfilAtlet('${row.id_atlet}')">Profil</button>
-                            <button class="btn" style="padding: 0.5rem 1.5rem; font-size: 0.8rem; margin: 0.5vmin; background: #dc2626;" onclick="hapusAtlet('${row.id_atlet}')">Hapus</button>`;
+                            <button class="btn" data-coach-only style="padding: 0.5rem 1.5rem; font-size: 0.8rem; margin: 0.5vmin; background: #dc2626;" onclick="hapusAtlet('${row.id_atlet}')">Hapus</button>`;
                 }
             }
         ]
@@ -768,7 +1141,9 @@ function renderTabelManajemenAtlet() {
 
 function kembaliOn(){
     let kembali = document.getElementById('kembaliKeAtlet');
-    if(pelatih === true){
+    const userStr = sessionStorage.getItem('loggedInUser');
+    const user = userStr ? JSON.parse(userStr) : null;
+    if(pelatih === true || !user){
         kembali.style.display = "inline-block";
         kembali.onclick = () => {
             navigateTo('manajemen-atlet');
@@ -799,6 +1174,7 @@ function lihatProfilAtlet(id_atlet) {
 }
 
 async function hapusAtlet(id_atlet) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
     if (!confirm('Apakah Anda yakin ingin menghapus atlet ini?')) return;
     
     try {
@@ -818,8 +1194,10 @@ async function hapusAtlet(id_atlet) {
 }
 
 function renderTabelManajemenNilai() {
+    const isCoach = (typeof pelatih !== 'undefined' && pelatih === true);
     if (dtNilai) {
         dtNilai.clear().rows.add(dataAtlet).draw();
+        dtNilai.column(3).visible(isCoach);
         return;
     }
 
@@ -832,30 +1210,91 @@ function renderTabelManajemenNilai() {
             },
             { data: 'nama_atlet' },
             { data: 'club' },
-            { data: 'ttl' },
+            { data: 'ttl', visible: isCoach },
             { 
                 data: null,
                 render: function (data, type, row) {
-                    return `
-                        <div style="display: flex; flex-direction: column; gap: 5px; width: 100%; min-width: 135px;">
-                            <button class="btn" style="padding: 0.45rem 0.8rem; font-size: 0.82rem; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; text-align: center; width: 100%; white-space: nowrap; box-sizing: border-box;" onclick="bukaModalPenilaian('${row.id_atlet}')">Lakukan Penilaian</button>
-                            <button class="btn" style="padding: 0.45rem 0.8rem; font-size: 0.82rem; background: var(--accent); color: white; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; text-align: center; width: 100%; white-space: nowrap; box-sizing: border-box;" onclick="bukaRiwayatLatihanAtlet('${row.id_atlet}')">Riwayat Latihan</button>
-                        </div>
-                    `;
+                    return `<button class="btn" style="padding: 0.55rem 1.1rem; font-size: 0.85rem; background: var(--primary); color: white; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; text-align: center; white-space: nowrap;" onclick="bukaRiwayatLatihanAtlet('${row.id_atlet}', 'manajemen-nilai')">Buka Penilaian</button>`;
                 }
             }
         ]
     });
 }
 
-function bukaRiwayatLatihanAtlet(id_atlet) {
+let riwayatReturnTarget = 'profil';
+
+function kembaliDariRiwayatLatihan() {
+    if (riwayatReturnTarget === 'manajemen-nilai') {
+        navigateTo('manajemen-nilai');
+    } else if (typeof siswaIni !== 'undefined' && siswaIni) {
+        lihatProfilAtlet(siswaIni);
+    } else {
+        navigateTo('manajemen-atlet');
+    }
+}
+
+function resetRiwayatCardViews() {
+    const pairs = [
+        { tabel: 'latihanTabelView', grafik: 'latihanGrafikView', btn: 'btnToggleLatihanView' },
+        { tabel: 'tesFisikTabelView', grafik: 'tesFisikGrafikView', btn: 'btnToggleTesFisikView' }
+    ];
+    pairs.forEach(p => {
+        const elTabel = document.getElementById(p.tabel);
+        const elGrafik = document.getElementById(p.grafik);
+        const elBtn = document.getElementById(p.btn);
+        if (elTabel) elTabel.style.display = 'block';
+        if (elGrafik) elGrafik.style.display = 'none';
+        if (elBtn) elBtn.textContent = 'Lihat Grafik';
+    });
+}
+
+function toggleRiwayatCardView(section) {
+    const isLatihan = section === 'latihan';
+    const elTabel = document.getElementById(isLatihan ? 'latihanTabelView' : 'tesFisikTabelView');
+    const elGrafik = document.getElementById(isLatihan ? 'latihanGrafikView' : 'tesFisikGrafikView');
+    const elBtn = document.getElementById(isLatihan ? 'btnToggleLatihanView' : 'btnToggleTesFisikView');
+    if (!elTabel || !elGrafik || !elBtn) return;
+
+    const showGrafik = elGrafik.style.display === 'none';
+    if (showGrafik) {
+        elTabel.style.display = 'none';
+        elGrafik.style.display = 'block';
+        elBtn.textContent = 'Lihat Tabel';
+        if (typeof siswaIni !== 'undefined' && siswaIni) {
+            if (isLatihan && typeof renderProfilGrafik === 'function') {
+                renderProfilGrafik(siswaIni);
+            } else if (!isLatihan && typeof renderTesFisikGrafik === 'function') {
+                renderTesFisikGrafik(siswaIni);
+            }
+        }
+    } else {
+        elGrafik.style.display = 'none';
+        elTabel.style.display = 'block';
+        elBtn.textContent = 'Lihat Grafik';
+        if (isLatihan && typeof dtProfilNilai !== 'undefined' && dtProfilNilai) {
+            setTimeout(() => {
+                try { dtProfilNilai.columns.adjust().draw(false); } catch (e) {}
+            }, 30);
+        }
+    }
+}
+
+function bukaRiwayatLatihanAtlet(id_atlet, returnTarget = 'profil') {
     siswaIni = id_atlet;
+    riwayatReturnTarget = returnTarget || 'profil';
+    resetRiwayatCardViews();
+    const btnKembali = document.getElementById('btnKembaliRiwayat');
+    if (btnKembali) {
+        btnKembali.innerHTML = riwayatReturnTarget === 'manajemen-nilai'
+            ? '&#8592; Kembali ke Daftar Penilaian'
+            : '&#8592; Kembali ke Profil Atlet';
+    }
     const atlet = (typeof dataAtlet !== 'undefined') ? dataAtlet.find(a => a.id_atlet === id_atlet) : null;
     const elNama = document.getElementById('riwayatLatihanNamaAtlet');
     const elSub = document.getElementById('riwayatLatihanSubTitle');
     if (atlet) {
         if (elNama) elNama.textContent = `${atlet.nama_atlet}`;
-        if (elSub) elSub.textContent = `Klub/Sekolah: ${atlet.club || '-'} | TTL: ${atlet.ttl || '-'}`;
+        if (elSub) elSub.innerHTML = `Klub/Sekolah: ${atlet.club || '-'}<span data-coach-only> | TTL: ${atlet.ttl || '-'}</span>`;
     } else {
         if (elNama) elNama.textContent = "Riwayat Latihan Atlet";
         if (elSub) elSub.textContent = "Memantau riwayat aktivitas dan sesi latihan individual atlet.";
@@ -863,12 +1302,363 @@ function bukaRiwayatLatihanAtlet(id_atlet) {
     navigateTo('riwayat-latihan-atlet');
     setTimeout(() => {
         renderRiwayatLatihanGrafik(id_atlet);
+        if (typeof renderAspekFisikGrafik === 'function') {
+            renderAspekFisikGrafik(id_atlet);
+        }
+        if (typeof renderTesFisikTable === 'function') {
+            renderTesFisikTable(id_atlet);
+        }
         renderProfilNilai(id_atlet);
     }, 60);
 }
 
+// ---------------- PEMETAAN 6 ASPEK FISIK PEMBIMBING & GRAFIK MULTIGARIS ----------------
+const ASPEK_FISIK_LIST = [
+    { key: 'Kelincahan',    color: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+    { key: 'Daya Tahan',    color: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
+    { key: 'Kecepatan',     color: '#dc2626', bg: '#fef2f2', border: '#fecaca' },
+    { key: 'Fleksibilitas', color: '#0284c7', bg: '#f0f9ff', border: '#bae6fd' },
+    { key: 'Daya Ledak',    color: '#7c3aed', bg: '#faf5ff', border: '#d8b4fe' },
+    { key: 'Kekuatan',      color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' }
+];
+
+function getKategoriAspekByMateriId(id_materi) {
+    const idNum = parseInt(id_materi, 10);
+    if (idNum === 1 || idNum === 2) return 'Kelincahan';
+    if (idNum === 3 || idNum === 4) return 'Daya Tahan';
+    if (idNum === 5 || idNum === 6) return 'Kecepatan';
+    if (idNum === 7 || idNum === 8) return 'Fleksibilitas';
+    if (idNum === 9 || idNum === 10) return 'Daya Ledak';
+    if (idNum === 11 || idNum === 12 || idNum === 13) return 'Kekuatan';
+
+    if (typeof dataLatihanFisik !== 'undefined' && Array.isArray(dataLatihanFisik) && idNum > 0) {
+        const padded = String(idNum).padStart(2, '0');
+        const found = dataLatihanFisik.find(item => item.id_latihan === `fisik_${padded}`);
+        if (found && found.kategori) {
+            return found.kategori === 'Power' ? 'Daya Ledak' : found.kategori;
+        }
+    }
+    return 'Fisik Umum';
+}
+
+function getAspekBadgeStyle(aspek) {
+    const found = ASPEK_FISIK_LIST.find(a => a.key === aspek);
+    if (!found) return { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' };
+    return found;
+}
+
+function updatePenilaianKategoriHint() {
+    const hintEl = document.getElementById('penilaianKategoriHint');
+    const selectEl = document.getElementById('penilaianMateri');
+    if (!hintEl || !selectEl) return;
+
+    const val = selectEl.value;
+    if (!val) {
+        hintEl.innerHTML = '';
+        return;
+    }
+    const aspek = getKategoriAspekByMateriId(val);
+    const st = getAspekBadgeStyle(aspek);
+    hintEl.innerHTML = `<span style="display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: ${st.color}; background: ${st.bg}; border: 1px solid ${st.border};">Kategori Aspek Pembimbing: ${aspek}</span>`;
+}
+
+const DEFAULT_ATLET_FOTO = 'assets/default_atlet.png';
+
+function getAtletFotoUrl(foto) {
+    if (!foto || typeof foto !== 'string') return DEFAULT_ATLET_FOTO;
+    const trimmed = foto.trim();
+    if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return DEFAULT_ATLET_FOTO;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('assets/') || trimmed.startsWith('data:')) {
+        return trimmed;
+    }
+    return (typeof SERVER_BASE !== 'undefined') ? `${SERVER_BASE}/${trimmed}` : trimmed;
+}
+
+function renderAspekFisikGrafik(id_atlet, options = {}) {
+    if (!id_atlet) return;
+    const canvasId = options.canvasId || 'chartAspekFisikPelatih';
+    const innerId = options.innerId || 'aspekFisikChartInner';
+    const instanceKey = options.instanceKey || 'myAspekFisikChartPelatih';
+
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return;
+
+    if (window[instanceKey]) {
+        window[instanceKey].destroy();
+        window[instanceKey] = null;
+    }
+
+    const sourceData = (typeof dataRiwayatLatihan !== 'undefined' && dataRiwayatLatihan.length > 0)
+        ? dataRiwayatLatihan
+        : [];
+    const rows = sourceData
+        .filter(d => {
+            const tgl = (d.tanggal || d.tanggal_latihan || '').toString().trim();
+            return d.id_atlet === id_atlet && d.fisik !== null && !isNaN(d.fisik) && tgl && tgl < '2026-11-01';
+        })
+        .sort((a, b) => new Date(a.tanggal || a.tanggal_latihan) - new Date(b.tanggal || b.tanggal_latihan));
+
+    if (rows.length === 0) return;
+
+    // Kumpulkan tanggal unik lalu kelompokkan ke rentang mingguan/2-mingguan agar pas & rapi
+    const uniqueDates = [...new Set(rows.map(r => (r.tanggal || r.tanggal_latihan).toString().trim()))]
+        .sort((a, b) => new Date(a) - new Date(b));
+
+    const maxPoints = 36;
+    const useBuckets = uniqueDates.length > maxPoints;
+    const groupDays = uniqueDates.length > 75 ? 14 : 7;
+    const minTime = new Date(uniqueDates[0]).getTime();
+    const msPerBucket = groupDays * 86400000;
+    const shortMonth = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    const bucketMap = new Map();
+    rows.forEach(r => {
+        const tgl = (r.tanggal || r.tanggal_latihan).toString().trim();
+        const aspek = getKategoriAspekByMateriId(r.id_materi);
+        const fVal = parseFloat(r.fisik);
+        if (isNaN(fVal)) return;
+
+        const key = useBuckets ? Math.floor((new Date(tgl).getTime() - minTime) / msPerBucket) : tgl;
+        if (!bucketMap.has(key)) {
+            const sums = {};
+            const counts = {};
+            ASPEK_FISIK_LIST.forEach(a => { sums[a.key] = 0; counts[a.key] = 0; });
+            bucketMap.set(key, { startDate: tgl, endDate: tgl, sums, counts });
+        }
+        const b = bucketMap.get(key);
+        if (new Date(tgl) < new Date(b.startDate)) b.startDate = tgl;
+        if (new Date(tgl) > new Date(b.endDate)) b.endDate = tgl;
+        if (b.sums[aspek] !== undefined) {
+            b.sums[aspek] += fVal;
+            b.counts[aspek] += 1;
+        }
+    });
+
+    const buckets = Array.from(bucketMap.values()).sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+    const labels = buckets.map(b => {
+        if (!useBuckets) return b.startDate;
+        const dt = new Date(b.startDate);
+        return isNaN(dt.getTime()) ? b.startDate : `${dt.getDate()} ${shortMonth[dt.getMonth()]} '${String(dt.getFullYear()).slice(-2)}`;
+    });
+
+    const ptRadius = buckets.length > 26 ? 2.5 : 4;
+    const datasets = ASPEK_FISIK_LIST.map(a => ({
+        label: a.key,
+        data: buckets.map(b => b.counts[a.key] > 0 ? parseFloat((b.sums[a.key] / b.counts[a.key]).toFixed(2)) : null),
+        borderColor: a.color,
+        backgroundColor: a.bg,
+        borderWidth: 2.2,
+        pointBackgroundColor: a.color,
+        pointBorderColor: '#fff',
+        pointRadius: ptRadius,
+        pointHoverRadius: 6,
+        fill: false,
+        spanGaps: true,
+        tension: 0.25
+    }));
+
+    setChartHorizontalScrollWidth(innerId, 540);
+
+    window[instanceKey] = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 5.5,
+                    ticks: { stepSize: 1 },
+                    title: { display: true, text: 'Rata-rata Performa Fisik (1-5)' }
+                },
+                x: {
+                    ticks: { autoSkip: true, maxTicksLimit: 12, maxRotation: 35, minRotation: 0 },
+                    title: { display: true, text: useBuckets ? 'Periode Mingguan / 2-Mingguan Latihan' : 'Tanggal Sesi Latihan' }
+                }
+            },
+            plugins: {
+                legend: { position: 'top', align: 'center' },
+                tooltip: {
+                    callbacks: {
+                        title: function(context) {
+                            const b = buckets[context[0].dataIndex];
+                            if (!b) return '';
+                            return b.startDate !== b.endDate ? `${b.startDate} s.d. ${b.endDate}` : b.startDate;
+                        },
+                        label: function(context) {
+                            if (context.parsed.y === null || context.parsed.y === undefined) return null;
+                            return ` ${context.dataset.label}: ${context.parsed.y} / 5`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ---------------- CAROUSEL DOKUMENTASI PERKEMBANGAN ATLET ----------------
+let dokumentasiCarouselIndex = 0;
+let dokumentasiAutoTimer = null;
+let dokumentasiAutoEnabled = true;
+
+function updateDokumentasiAutoButton() {
+    const btn = document.getElementById('btnToggleDokAuto');
+    if (!btn) return;
+    if (dokumentasiAutoEnabled) {
+        btn.innerHTML = '&#9208; Jeda Auto-Slide';
+        btn.style.borderColor = '#0284c7';
+        btn.style.color = '#0284c7';
+        btn.style.background = 'transparent';
+    } else {
+        btn.innerHTML = '&#9654; Aktifkan Auto-Slide';
+        btn.style.borderColor = '#94a3b8';
+        btn.style.color = '#475569';
+        btn.style.background = '#f8fafc';
+    }
+}
+
+function stopDokumentasiAutoPlay() {
+    if (dokumentasiAutoTimer) {
+        clearInterval(dokumentasiAutoTimer);
+        dokumentasiAutoTimer = null;
+    }
+}
+
+function startDokumentasiAutoPlay() {
+    stopDokumentasiAutoPlay();
+    updateDokumentasiAutoButton();
+    if (!dokumentasiAutoEnabled) return;
+    dokumentasiAutoTimer = setInterval(() => {
+        const dokSection = document.getElementById('dokumentasi');
+        if (!dokSection || !dokSection.classList.contains('active') || !dokumentasiAutoEnabled) {
+            stopDokumentasiAutoPlay();
+            return;
+        }
+        stepDokumentasiCarousel(1, true);
+    }, 5000);
+}
+
+function toggleDokumentasiAutoPlay() {
+    dokumentasiAutoEnabled = !dokumentasiAutoEnabled;
+    if (dokumentasiAutoEnabled) {
+        startDokumentasiAutoPlay();
+    } else {
+        stopDokumentasiAutoPlay();
+        updateDokumentasiAutoButton();
+    }
+}
+
+function stepDokumentasiCarousel(delta, isAuto = false) {
+    if (typeof dataAtlet === 'undefined' || !Array.isArray(dataAtlet) || dataAtlet.length === 0) return;
+    const total = dataAtlet.length;
+    dokumentasiCarouselIndex = (dokumentasiCarouselIndex + delta + total) % total;
+    renderDokumentasiCarousel(dokumentasiCarouselIndex);
+    if (!isAuto && dokumentasiAutoEnabled) {
+        startDokumentasiAutoPlay();
+    }
+}
+
+function goToDokumentasiSlide(index) {
+    if (typeof dataAtlet === 'undefined' || !Array.isArray(dataAtlet) || dataAtlet.length === 0) return;
+    if (index < 0 || index >= dataAtlet.length) return;
+    dokumentasiCarouselIndex = index;
+    renderDokumentasiCarousel(dokumentasiCarouselIndex);
+    if (dokumentasiAutoEnabled) {
+        startDokumentasiAutoPlay();
+    }
+}
+
+function renderDokumentasiCarousel(index = null) {
+    const profilEl = document.getElementById('dokAtletProfil');
+    const chipsEl = document.getElementById('dokCarouselChips');
+    const counterEl = document.getElementById('dokCarouselCounter');
+    if (!profilEl) return;
+
+    if (typeof dataAtlet === 'undefined' || !Array.isArray(dataAtlet) || dataAtlet.length === 0) {
+        if (counterEl) counterEl.textContent = '0 Atlet';
+        if (chipsEl) chipsEl.innerHTML = '';
+        profilEl.innerHTML = `<div style="text-align: center; padding: 2rem; color: var(--text-light);">Data atlet belum tersedia atau sedang dimuat...</div>`;
+        return;
+    }
+
+    if (index !== null && !isNaN(index)) {
+        dokumentasiCarouselIndex = Math.max(0, Math.min(dataAtlet.length - 1, index));
+    } else if (dokumentasiCarouselIndex >= dataAtlet.length) {
+        dokumentasiCarouselIndex = 0;
+    }
+
+    const atlet = dataAtlet[dokumentasiCarouselIndex];
+    if (counterEl) {
+        counterEl.textContent = `Atlet ${dokumentasiCarouselIndex + 1} / ${dataAtlet.length}`;
+    }
+
+    if (chipsEl) {
+        chipsEl.innerHTML = dataAtlet.map((a, idx) => {
+            const isActive = idx === dokumentasiCarouselIndex;
+            const style = isActive
+                ? 'background: #0284c7; color: #ffffff; border: 1px solid #0284c7; font-weight: 700; box-shadow: 0 3px 8px rgba(2,132,199,0.22);'
+                : 'background: #ffffff; color: var(--text-dark); border: 1px solid #cbd5e1; font-weight: 500;';
+            return `<button type="button" onclick="goToDokumentasiSlide(${idx})" style="padding: 0.42rem 0.85rem; border-radius: 999px; font-size: 0.84rem; cursor: pointer; transition: all 0.2s; ${style}">${idx + 1}. ${a.nama_atlet || 'Atlet'}</button>`;
+        }).join('');
+    }
+
+    const fotoUrl = getAtletFotoUrl(atlet.foto);
+    const posisiText = Array.isArray(atlet.posisi_pemain)
+        ? atlet.posisi_pemain.join(' / ')
+        : (atlet.posisi_pemain || '-');
+    let tinggi = atlet.tinggi_badan || '-';
+    if (tinggi !== '-' && !String(tinggi).toLowerCase().includes('cm')) {
+        tinggi = `${tinggi} cm`;
+    }
+
+    profilEl.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem;">
+            <div style="width: 120px; height: 155px; border-radius: 12px; overflow: hidden; border: 2px solid #e2e8f0; background: #f1f5f9; flex-shrink: 0; box-shadow: 0 4px 10px rgba(15,23,42,0.06);">
+                <img src="${fotoUrl}" alt="Foto ${atlet.nama_atlet || 'Atlet'}" onerror="this.onerror=null; this.src='${DEFAULT_ATLET_FOTO}';" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            <div style="flex: 1; min-width: 240px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;">
+                    <h3 style="margin: 0; font-size: 1.4rem; color: var(--text-dark);">${atlet.nama_atlet || '-'}</h3>
+                    <span class="training-badge" style="margin: 0; font-size: 0.78rem;">Atlet ${atlet.level_atlet || '-'}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.5rem 1.2rem; font-size: 0.88rem; color: var(--text-light); margin-bottom: 1rem;">
+                    <div><strong style="color: var(--text-dark);">Klub / Sekolah:</strong> ${atlet.club || atlet.sekolah || '-'}</div>
+                    <div><strong style="color: var(--text-dark);">Usia:</strong> ${atlet.usia ? atlet.usia + ' Tahun' : '-'}</div>
+                    <div><strong style="color: var(--text-dark);">Tinggi Badan:</strong> ${tinggi}</div>
+                    <div><strong style="color: var(--text-dark);">Posisi Pemain:</strong> ${posisiText}</div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                    <button type="button" class="sb-btn sb-btn-outline" style="padding: 0.5rem 1rem; font-size: 0.86rem; font-weight: 600;" onclick="lihatProfilAtlet('${atlet.id_atlet}')">
+                        Lihat Profil Lengkap
+                    </button>
+                    <button type="button" class="btn" style="padding: 0.5rem 1.1rem; font-size: 0.86rem; font-weight: 600; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer;" onclick="bukaRiwayatLatihanAtlet('${atlet.id_atlet}', 'profil')">
+                        Lihat Riwayat &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    renderAspekFisikGrafik(atlet.id_atlet, {
+        canvasId: 'chartDokumentasiAspek',
+        innerId: 'dokAspekChartInner',
+        instanceKey: 'myDokumentasiAspekChart'
+    });
+}
+
 function renderRiwayatLatihanGrafik(id_atlet) {
     if (!id_atlet) return;
+
+    const perkembanganCard = document.getElementById('perkembangan-container');
+    if (perkembanganCard && perkembanganCard.style.display === 'none') {
+        if (window.myPerkembanganChartPelatih) {
+            window.myPerkembanganChartPelatih.destroy();
+            window.myPerkembanganChartPelatih = null;
+        }
+        return;
+    }
 
     const sourceData = (typeof dataRiwayatLatihan !== 'undefined' && dataRiwayatLatihan.length > 0) 
         ? dataRiwayatLatihan 
@@ -915,11 +1705,22 @@ function renderRiwayatLatihanGrafik(id_atlet) {
 
     const selectedMateri = selectMateri.val();
     const lineDataFiltered = chartData.filter(d => getMateriName(d) === selectedMateri);
-    const lineLabels = lineDataFiltered.map(d => d.tanggal || d.tanggal_latihan);
-    const lineNilai = lineDataFiltered.map(d => getTeknikScore(d));
+    const compactedLinePelatih = typeof compactDailyOrWeeklySeries === 'function'
+        ? compactDailyOrWeeklySeries(lineDataFiltered.map(d => ({
+            tanggal: d.tanggal || d.tanggal_latihan,
+            teknik: getTeknikScore(d)
+        })), ['teknik'], 38)
+        : lineDataFiltered.map(d => ({ label: d.tanggal || d.tanggal_latihan, values: { teknik: getTeknikScore(d) } }));
+
+    const lineLabels = compactedLinePelatih.map(p => p.label);
+    const lineNilai = compactedLinePelatih.map(p => p.values.teknik);
 
     if (window.myPerkembanganChartPelatih) {
         window.myPerkembanganChartPelatih.destroy();
+    }
+
+    if (typeof setChartHorizontalScrollWidth === 'function') {
+        setChartHorizontalScrollWidth('perkembanganChartInnerPelatih', 520);
     }
 
     const ctxLine = document.getElementById('perkembanganChartPelatih');
@@ -935,7 +1736,8 @@ function renderRiwayatLatihanGrafik(id_atlet) {
                     backgroundColor: 'rgba(6, 95, 70, 0.1)',
                     borderWidth: 2,
                     pointBackgroundColor: '#f59e0b',
-                    pointRadius: 5,
+                    pointRadius: lineLabels.length > 28 ? 2.5 : 4.5,
+                    pointHoverRadius: 6,
                     fill: true,
                     tension: 0.3
                 }]
@@ -944,6 +1746,9 @@ function renderRiwayatLatihanGrafik(id_atlet) {
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
+                    x: {
+                        ticks: { autoSkip: true, maxTicksLimit: 12, maxRotation: 35, minRotation: 0 }
+                    },
                     y: {
                         beginAtZero: true,
                         max: 6,
@@ -959,10 +1764,21 @@ function renderRiwayatLatihanGrafik(id_atlet) {
 }
 
 function bukaModalPenilaian(id_atlet) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
     const atlet = dataAtlet.find(a => a.id_atlet === id_atlet);
     if (!atlet) {
         showNotification("Data atlet tidak ditemukan", "error");
         return;
+    }
+
+    const editInput = document.getElementById('penilaianEditId');
+    if (editInput) editInput.value = '';
+    const titleEl = document.getElementById('modalPenilaianTitle');
+    if (titleEl) titleEl.textContent = 'Form Tambah Latihan Atlet';
+    const btnEl = document.getElementById('btnSubmitPenilaian');
+    if (btnEl) {
+        btnEl.textContent = 'Simpan Penilaian';
+        btnEl.style.background = 'var(--primary)';
     }
 
     // Set info atlet
@@ -989,14 +1805,15 @@ function bukaModalPenilaian(id_atlet) {
         });
     }
 
-    // Reset nilai form default
-    document.getElementById('penilaianFokus').value = 'teknik dasar';
+    // Reset nilai form default (mental & teknik disembunyikan dengan default 4)
+    document.getElementById('penilaianFokus').value = 'fisik';
     document.getElementById('penilaianIntensitas').value = 5;
     document.getElementById('rpeDisplayVal').innerText = '5';
     document.getElementById('penilaianFisik').value = '';
-    document.getElementById('penilaianMental').value = '';
-    document.getElementById('penilaianTeknik').value = '';
+    document.getElementById('penilaianMental').value = '4';
+    document.getElementById('penilaianTeknik').value = '4';
     document.getElementById('penilaianCatatan').value = '';
+    if (typeof updatePenilaianKategoriHint === 'function') updatePenilaianKategoriHint();
 
     const modal = document.getElementById('modalPenilaianAtlet');
     if (modal) {
@@ -1032,43 +1849,325 @@ function closeModalPenilaianOverlay(e) {
     }
 }
 
+// ---------------- MODAL & CRUD TES FISIK (BLEEP TEST / tabel_tes_fisik) ----------------
+function bukaModalTesFisik(id_atlet) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    const atlet = (typeof dataAtlet !== 'undefined') ? dataAtlet.find(a => a.id_atlet === id_atlet) : null;
+    if (!atlet) {
+        showNotification("Data atlet tidak ditemukan", "error");
+        return;
+    }
+
+    const editInput = document.getElementById('tesFisikEditId');
+    if (editInput) editInput.value = '';
+    const titleEl = document.getElementById('modalTesFisikTitle');
+    if (titleEl) titleEl.textContent = 'Form Penilaian Tes Fisik (Bleep Test & Biomotor)';
+    const btnEl = document.getElementById('btnSubmitTesFisik');
+    if (btnEl) {
+        btnEl.textContent = 'Simpan Hasil Tes Fisik';
+        btnEl.style.background = '#0284c7';
+    }
+
+    document.getElementById('tesFisikIdAtlet').value = atlet.id_atlet;
+    document.getElementById('tesFisikNamaAtletInput').value = atlet.nama_atlet || '';
+    document.getElementById('tesFisikNamaAtlet').innerText = atlet.nama_atlet || '-';
+    document.getElementById('tesFisikKlubAtlet').innerText = atlet.club || '-';
+    document.getElementById('tesFisikTtlAtlet').innerText = atlet.ttl || '-';
+
+    document.getElementById('tesFisikPeriode').value = 'Initial Test';
+    document.getElementById('tesFisikTanggal').value = new Date().toISOString().split('T')[0];
+    document.getElementById('tesFisikVo2max').value = '';
+    document.getElementById('tesFisikBleepLevel').value = '';
+    document.getElementById('tesFisikAgility').value = '';
+    document.getElementById('tesFisikSpeed').value = '';
+    document.getElementById('tesFisikPower').value = '';
+    document.getElementById('tesFisikStrength').value = '';
+    document.getElementById('tesFisikFlexibility').value = '';
+    document.getElementById('tesFisikCatatan').value = '';
+
+    const modal = document.getElementById('modalTesFisik');
+    if (modal) {
+        modal.classList.add('active');
+        const modalContent = modal.querySelector('.modal-content');
+        if (modalContent) modalContent.scrollTop = 0;
+        modal.scrollTop = 0;
+    }
+}
+
+function editTesFisik(id_tes) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    const rec = (typeof dataTesFisik !== 'undefined') ? dataTesFisik.find(r => r.id_tes === id_tes) : null;
+    if (!rec) {
+        showNotification("Data tes fisik tidak ditemukan.", "error");
+        return;
+    }
+
+    bukaModalTesFisik(rec.id_atlet);
+
+    document.getElementById('tesFisikEditId').value = rec.id_tes;
+    const titleEl = document.getElementById('modalTesFisikTitle');
+    if (titleEl) titleEl.textContent = 'Form Edit Hasil Tes Fisik (Update)';
+    const btnEl = document.getElementById('btnSubmitTesFisik');
+    if (btnEl) {
+        btnEl.textContent = 'Simpan Perubahan Tes Fisik';
+        btnEl.style.background = '#d97706';
+    }
+
+    const periodeSelect = document.getElementById('tesFisikPeriode');
+    if (rec.periode_tes && !Array.from(periodeSelect.options).some(o => o.value === rec.periode_tes)) {
+        const opt = document.createElement('option');
+        opt.value = rec.periode_tes;
+        opt.textContent = rec.periode_tes;
+        periodeSelect.appendChild(opt);
+    }
+    periodeSelect.value = rec.periode_tes || 'Initial Test';
+    document.getElementById('tesFisikTanggal').value = rec.tanggal_tes || '';
+    document.getElementById('tesFisikVo2max').value = rec.vo2max ?? '';
+    document.getElementById('tesFisikBleepLevel').value = rec.bleep_level || '';
+    document.getElementById('tesFisikAgility').value = rec.agility_detik ?? '';
+    document.getElementById('tesFisikSpeed').value = rec.speed_detik ?? '';
+    document.getElementById('tesFisikPower').value = rec.power_meter ?? '';
+    document.getElementById('tesFisikStrength').value = rec.strength_reps ?? '';
+    document.getElementById('tesFisikFlexibility').value = rec.flexibility_cm ?? '';
+    document.getElementById('tesFisikCatatan').value = rec.catatan || '';
+}
+
+function tutupModalTesFisik() {
+    const modal = document.getElementById('modalTesFisik');
+    if (modal) {
+        modal.classList.remove('active');
+        const modalContent = modal.querySelector('.modal-content');
+        if (modalContent) modalContent.scrollTop = 0;
+    }
+}
+
+function closeModalTesFisikOverlay(e) {
+    if (e.target.id === 'modalTesFisik') {
+        tutupModalTesFisik();
+    }
+}
+
+async function submitTesFisik(e) {
+    e.preventDefault();
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    const editId = document.getElementById('tesFisikEditId').value.trim();
+    const id_atlet = document.getElementById('tesFisikIdAtlet').value;
+    const nama_atlet = document.getElementById('tesFisikNamaAtletInput').value;
+    const periode_tes = document.getElementById('tesFisikPeriode').value;
+    const tanggal_tes = document.getElementById('tesFisikTanggal').value;
+    const vo2max = parseFloat(document.getElementById('tesFisikVo2max').value);
+    const bleep_level = document.getElementById('tesFisikBleepLevel').value.trim();
+    const agility_detik = parseFloat(document.getElementById('tesFisikAgility').value);
+    const speed_detik = parseFloat(document.getElementById('tesFisikSpeed').value);
+    const power_meter = parseFloat(document.getElementById('tesFisikPower').value);
+    const strength_reps = parseInt(document.getElementById('tesFisikStrength').value, 10);
+    const flexibility_cm = parseFloat(document.getElementById('tesFisikFlexibility').value);
+    const catatan = document.getElementById('tesFisikCatatan').value.trim();
+
+    if (!id_atlet || isNaN(vo2max) || !bleep_level || isNaN(agility_detik) || isNaN(speed_detik) || isNaN(power_meter) || isNaN(strength_reps) || isNaN(flexibility_cm)) {
+        showNotification("Harap lengkapi seluruh nilai tes fisik dengan angka yang valid.", "error");
+        return;
+    }
+
+    const payload = {
+        id_atlet,
+        nama_atlet,
+        periode_tes,
+        tanggal_tes,
+        vo2max,
+        bleep_level,
+        agility_detik,
+        power_meter,
+        strength_reps,
+        speed_detik,
+        flexibility_cm,
+        catatan
+    };
+
+    showLoading();
+    try {
+        if (editId) {
+            if (window.tesFisikApi && typeof window.tesFisikApi.update === 'function') {
+                await window.tesFisikApi.update(editId, payload);
+            } else {
+                const res = await fetch(`${API_BASE}/tabel_tes_fisik/${encodeURIComponent(editId)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || "Gagal memperbarui data tes fisik.");
+                }
+                if (typeof fetchAllData === 'function') await fetchAllData();
+            }
+            showNotification("Hasil tes fisik berhasil diperbarui!", "success");
+        } else {
+            payload.id_tes = "tes-" + Date.now();
+            if (window.tesFisikApi && typeof window.tesFisikApi.create === 'function') {
+                await window.tesFisikApi.create(payload);
+            } else {
+                const res = await fetch(`${API_BASE}/tabel_tes_fisik`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || "Gagal menyimpan data tes fisik.");
+                }
+                if (typeof fetchAllData === 'function') await fetchAllData();
+            }
+            showNotification("Hasil tes fisik berhasil disimpan ke server!", "success");
+        }
+
+        tutupModalTesFisik();
+        document.getElementById('formTesFisik').reset();
+        if (typeof renderTesFisikTable === 'function') renderTesFisikTable(id_atlet);
+        if (typeof renderTesFisikGrafik === 'function') renderTesFisikGrafik(id_atlet);
+    } catch (err) {
+        showNotification(err.message || "Terjadi kesalahan saat menyimpan tes fisik.", "error");
+    } finally {
+        hideLoading();
+    }
+}
+
+async function hapusTesFisik(id_tes, id_atlet) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    if (!confirm('Apakah Anda yakin ingin menghapus data tes fisik ini?')) return;
+    showLoading();
+    try {
+        if (window.tesFisikApi && typeof window.tesFisikApi.remove === 'function') {
+            await window.tesFisikApi.remove(id_tes);
+        } else {
+            const res = await fetch(`${API_BASE}/tabel_tes_fisik/${encodeURIComponent(id_tes)}`, {
+                method: 'DELETE'
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err.error || "Gagal menghapus data tes fisik.");
+            }
+            if (typeof fetchAllData === 'function') await fetchAllData();
+        }
+        showNotification("Data tes fisik berhasil dihapus!", "success");
+        const targetAtlet = id_atlet || siswaIni;
+        if (typeof renderTesFisikTable === 'function') renderTesFisikTable(targetAtlet);
+        if (typeof renderTesFisikGrafik === 'function') renderTesFisikGrafik(targetAtlet);
+    } catch (err) {
+        showNotification(err.message || "Gagal menghapus data tes fisik.", "error");
+    } finally {
+        hideLoading();
+    }
+}
+
+function editRiwayatLatihan(id_riwayat) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    const sourceData = (typeof dataRiwayatLatihan !== 'undefined' && dataRiwayatLatihan.length > 0)
+        ? dataRiwayatLatihan
+        : (typeof dataLatihan !== 'undefined' ? dataLatihan : []);
+    const rec = sourceData.find(r => r.id_riwayat_latihan === id_riwayat);
+    if (!rec) {
+        showNotification("Data riwayat latihan tidak ditemukan.", "error");
+        return;
+    }
+
+    bukaModalPenilaian(rec.id_atlet || siswaIni);
+
+    document.getElementById('penilaianEditId').value = rec.id_riwayat_latihan;
+    const titleEl = document.getElementById('modalPenilaianTitle');
+    if (titleEl) titleEl.textContent = 'Form Edit Riwayat Latihan (Update)';
+    const btnEl = document.getElementById('btnSubmitPenilaian');
+    if (btnEl) {
+        btnEl.textContent = 'Simpan Perubahan Latihan';
+        btnEl.style.background = '#d97706';
+    }
+
+    document.getElementById('penilaianMateri').value = rec.id_materi ?? '';
+    document.getElementById('penilaianTanggal').value = rec.tanggal || rec.tanggal_latihan || '';
+    document.getElementById('penilaianFokus').value = (rec.fokus || 'fisik').toLowerCase();
+    const rpeVal = rec.intensitas ?? 5;
+    document.getElementById('penilaianIntensitas').value = rpeVal;
+    document.getElementById('rpeDisplayVal').innerText = String(rpeVal);
+    document.getElementById('penilaianFisik').value = rec.fisik ?? '';
+    document.getElementById('penilaianMental').value = '4';
+    document.getElementById('penilaianTeknik').value = '4';
+    document.getElementById('penilaianCatatan').value = rec.catatan || '';
+    if (typeof updatePenilaianKategoriHint === 'function') updatePenilaianKategoriHint();
+}
+
+async function hapusRiwayatLatihan(id_riwayat) {
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    if (!id_riwayat) {
+        showNotification("ID riwayat latihan tidak valid.", "error");
+        return;
+    }
+    if (!confirm('Apakah Anda yakin ingin menghapus catatan latihan ini?')) return;
+    showLoading();
+    try {
+        const res = await fetch(`${API_BASE}/tabel_riwayat_latihan/${encodeURIComponent(id_riwayat)}`, {
+            method: 'DELETE'
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || "Gagal menghapus riwayat latihan.");
+        }
+        showNotification("Riwayat latihan berhasil dihapus!", "success");
+        if (typeof fetchAllData === 'function') await fetchAllData();
+        if (typeof siswaIni !== 'undefined' && siswaIni) {
+            renderProfilNilai(siswaIni);
+            if (typeof renderAspekFisikGrafik === 'function') renderAspekFisikGrafik(siswaIni);
+            if (typeof renderProfilGrafik === 'function') renderProfilGrafik(siswaIni);
+        }
+    } catch (err) {
+        showNotification(err.message || "Terjadi kesalahan saat menghapus riwayat latihan.", "error");
+    } finally {
+        hideLoading();
+    }
+}
+
 async function submitPenilaianAtlet(e) {
     e.preventDefault();
+    if (typeof requireCoachAuth === 'function' && !requireCoachAuth()) return;
+    const editId = document.getElementById('penilaianEditId').value.trim();
     const id_atlet = document.getElementById('penilaianIdAtlet').value;
     const id_materi = document.getElementById('penilaianMateri').value;
     const tanggal = document.getElementById('penilaianTanggal').value;
     const fokus = document.getElementById('penilaianFokus').value;
     const intensitas = document.getElementById('penilaianIntensitas').value;
     const fisik = document.getElementById('penilaianFisik').value;
-    const mental = document.getElementById('penilaianMental').value;
-    const teknik = document.getElementById('penilaianTeknik').value;
     const catatan = document.getElementById('penilaianCatatan').value;
 
     if (!id_materi) {
         showNotification("Silakan pilih materi latihan terlebih dahulu", "error");
         return;
     }
-    if (!fisik || !mental || !teknik) {
-        showNotification("Harap lengkapi penilaian fisik, mental, dan teknik", "error");
+    if (!fisik) {
+        showNotification("Harap lengkapi nilai performa fisik (skala 1-5)", "error");
         return;
     }
 
     const payload = {
-        id_riwayat_latihan: "rwl-" + Date.now(),
         id_materi: parseInt(id_materi),
         id_atlet: id_atlet,
         tanggal: tanggal,
         fokus: fokus,
         intensitas: parseInt(intensitas),
         fisik: parseInt(fisik),
-        mental: parseInt(mental),
-        teknik: parseInt(teknik),
+        mental: 4,
+        teknik: 4,
         catatan: catatan
     };
+    if (!editId) {
+        payload.id_riwayat_latihan = "rwl-" + Date.now();
+    }
+
     showLoading();
     try {
-        const res = await fetch(`${API_BASE}/tabel_riwayat_latihan`, {
-            method: 'POST',
+        const url = editId
+            ? `${API_BASE}/tabel_riwayat_latihan/${encodeURIComponent(editId)}`
+            : `${API_BASE}/tabel_riwayat_latihan`;
+        const res = await fetch(url, {
+            method: editId ? 'PUT' : 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
@@ -1076,12 +2175,15 @@ async function submitPenilaianAtlet(e) {
         if (res.ok) {
             tutupModalPenilaian();
             document.getElementById('formPenilaianAtlet').reset();
-            showNotification("Penilaian atlet berhasil disimpan ke database!", "success");
+            showNotification(editId ? "Riwayat latihan berhasil diperbarui!" : "Penilaian atlet berhasil disimpan ke database!", "success");
             if (typeof fetchAllData === 'function') {
                 await fetchAllData();
             }
             if (typeof siswaIni !== 'undefined' && siswaIni) {
                 renderProfilNilai(siswaIni);
+                if (typeof renderAspekFisikGrafik === 'function') {
+                    renderAspekFisikGrafik(siswaIni);
+                }
                 if (typeof renderProfilGrafik === 'function') {
                     renderProfilGrafik(siswaIni);
                 }
@@ -1118,8 +2220,11 @@ function renderProfilNilai(id_atlet) {
         return `Materi ${d.id_materi || '-'}`;
     };
     
+    const isCoach = (typeof pelatih !== 'undefined' && pelatih === true);
+
     if (dtProfilNilai) {
         dtProfilNilai.clear().rows.add(riwayat).draw();
+        dtProfilNilai.column(6).visible(isCoach);
         return;
     }
     
@@ -1142,24 +2247,23 @@ function renderProfilNilai(id_atlet) {
             { 
                 data: null,
                 render: function(d) {
-                    const fokusText = d.fokus || (d.status ? d.status : 'Teknik Dasar');
+                    const aspek = getKategoriAspekByMateriId(d.id_materi);
+                    const st = getAspekBadgeStyle(aspek);
+                    return `<span style="display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: ${st.color}; background: ${st.bg}; border: 1px solid ${st.border}; white-space: nowrap;">${aspek}</span>`;
+                }
+            },
+            { 
+                data: null,
+                render: function(d) {
+                    const fokusText = d.fokus || (d.status ? d.status : 'Fisik');
                     return `<span class="badge" style="background: var(--bg-hover); color: var(--text-dark); text-transform: capitalize; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 600;">${fokusText}</span>`;
                 }
             },
             { 
                 data: null,
                 render: function(d) {
-                    const skor = (d.teknik !== null && d.teknik !== undefined) ? d.teknik : (d.nilai || '-');
-                    let translasi = Number(skor); //cekTeknik(Number(skor));
-                    return `<strong style="color: var(--primary); font-size: 1rem;">${translasi}</strong>`;
-                }
-            },
-            { 
-                data: null,
-                render: function(d) {
-                    const skor = (d.intensitas !== null && d.intensitas !== undefined) ? d.intensitas : (d.nilai || '-');
-                    let translasi = cekIntensitas(Number(skor));
-                    return `<strong style="color: var(--primary); font-size: 1rem;">${translasi}</strong>`;
+                    const skor = (d.intensitas !== null && d.intensitas !== undefined) ? d.intensitas : '-';
+                    return `<strong style="color: #dc2626; font-size: 0.92rem; white-space: nowrap;">RPE ${skor}/10</strong>`;
                 }
             },
             { 
@@ -1167,15 +2271,21 @@ function renderProfilNilai(id_atlet) {
                 render: function(d) {
                     const skor = (d.fisik !== null && d.fisik !== undefined) ? d.fisik : (d.nilai || '-');
                     let translasi = cekFisik(Number(skor));
-                    return `<strong style="color: var(--primary); font-size: 1rem;">${translasi}</strong>`;
+                    return `<strong style="color: var(--primary); font-size: 0.92rem; white-space: nowrap;">${skor} — ${translasi}</strong>`;
                 }
             },
-            { 
+            {
                 data: null,
+                orderable: false,
+                visible: isCoach,
                 render: function(d) {
-                    const skor = (d.mental !== null && d.mental !== undefined) ? d.mental : (d.nilai || '-');
-                    let translasi = cekMental(Number(skor));
-                    return `<strong style="color: var(--primary); font-size: 1rem;">${translasi}</strong>`;
+                    if (!d.id_riwayat_latihan) return '<span style="color:#94a3b8; font-size:0.8rem;">-</span>';
+                    return `
+                        <div data-coach-only style="display: flex; gap: 0.35rem; white-space: nowrap;">
+                            <button type="button" class="btn" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; background: var(--secondary); color: #fff; border: none; border-radius: 5px; cursor: pointer;" onclick="editRiwayatLatihan('${d.id_riwayat_latihan}')">Edit</button>
+                            <button type="button" class="btn" style="padding: 0.35rem 0.65rem; font-size: 0.78rem; background: #dc2626; color: #fff; border: none; border-radius: 5px; cursor: pointer;" onclick="hapusRiwayatLatihan('${d.id_riwayat_latihan}')">Hapus</button>
+                        </div>
+                    `;
                 }
             }
         ],
@@ -1191,7 +2301,7 @@ let adminTeamRadarChart = null;
 function renderDashboardAdmin() {
     const userStr = sessionStorage.getItem('loggedInUser');
     const user = userStr ? JSON.parse(userStr) : null;
-    if (!user || user.role !== 'pelatih') return;
+    if (user && user.role !== 'pelatih') return;
 
     // 1. Update nama pelatih di greeting
     const greetingEl = document.getElementById('dashCoachName');
@@ -1368,7 +2478,7 @@ function cekFisik(int){
         return "Baik";
         break;
         case 3 :
-        return "Sedang";
+        return "Cukup";
         break;
         case 2 :
         return "Kurang";
