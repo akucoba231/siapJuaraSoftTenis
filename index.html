@@ -1639,6 +1639,18 @@
             </div>
             <div id="variasi-latihan-root"></div>
         </div>
+
+        <!-- DETAIL VARIASI LATIHAN FISIK FULL SECTION (1 KOLOM) -->
+        <div id="variasi-latihan-detail" class="section">
+            <div class="breadcrumb" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+                    <button type="button" class="btn-back" id="vlDetailBackBtn" onclick="ProgramLatihanModule.goBackToVariasi()">&#8592; Kembali ke Variasi Latihan Fisik</button>
+                    <button type="button" class="btn-back" id="vlDetailOriginBackBtn" style="display: none; background: #eff6ff; color: var(--secondary); border-color: #60a5fa;" onclick="ProgramLatihanModule.goBackToOrigin()">&#8592; Kembali ke Asal</button>
+                </div>
+                <span class="breadcrumb-text" id="vlDetailBreadcrumb">Variasi Latihan Fisik &gt; Detail Latihan</span>
+            </div>
+            <div id="variasi-latihan-detail-root"></div>
+        </div>
         <!-- LATIHAN FULL SECTION -->
         <div id="latihan" class="section">
             <!-- Tampilan Atlet: Grid 18 Materi -->
@@ -3037,6 +3049,8 @@
                 let linkTarget = link.getAttribute('data-target');
                 if (targetId.startsWith('materi') && linkTarget === 'materi') {
                     link.classList.add('active');
+                } else if (targetId.startsWith('variasi-latihan') && linkTarget === 'variasi-latihan') {
+                    link.classList.add('active');
                 } else if (linkTarget === targetId && targetId !== 'login') {
                     link.classList.add('active');
                 }
@@ -3076,6 +3090,14 @@
                 const vlRoot = document.getElementById('variasi-latihan-root');
                 if (vlRoot && !vlRoot.innerHTML.trim()) {
                     ProgramLatihanModule.initVariasi('variasi-latihan-root');
+                }
+            }
+
+            // Pastikan halaman detail variasi latihan fisik ter-render saat dibuka via history/hash
+            if (targetId === 'variasi-latihan-detail' && typeof ProgramLatihanModule !== 'undefined') {
+                const vlDetailRoot = document.getElementById('variasi-latihan-detail-root');
+                if (vlDetailRoot && !vlDetailRoot.innerHTML.trim()) {
+                    ProgramLatihanModule.renderCurrentExerciseDetail();
                 }
             }
 
