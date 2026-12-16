@@ -652,8 +652,22 @@
 .vl-detail-video {
     width: 100%;
     max-height: 460px;
-    border-radius: 12px;
-    background: #0f172a;
+    display: block;
+    margin: 0 auto;
+}
+
+.vl-video-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.vl-video-credit {
+    font-style: italic;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin: 0;
+    text-align: left;
 }
 
 .vl-detail-footer-actions {
