@@ -3145,6 +3145,13 @@
                 }
             }
 
+            // Hentikan video variasi latihan jika meninggalkan halaman detail
+            if (targetId !== 'variasi-latihan-detail') {
+                document.querySelectorAll('.vl-detail-video').forEach(v => {
+                    try { v.pause(); } catch (e) {}
+                });
+            }
+
             if (targetId === 'latihan') {
                 if (typeof renderLatihanSection === 'function') {
                     renderLatihanSection();
