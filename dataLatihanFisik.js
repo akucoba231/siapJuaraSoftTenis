@@ -29,8 +29,10 @@ const dataLatihanFisik = [
             'Bergerak menyamping (side-shuffle) atau lari cepat menuju penanda seberang, sentuh lantai atau penanda dengan satu tangan sambil menurunkan pusat gravitasi, lalu berbalik arah kembali ke garis awal.',
             'Pertahankan dada tetap tegak dan pandangan ke depan; ulangi selama 20–40 detik per set (3–5 set) dengan waktu istirahat 60–90 detik antar set.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_01.jpg',
+        video_latihan: 'video/fisik_01.mp4',
+        sumber_video: 'YouTube - Coach Brian Lebo (@coachbrianlebo3493)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=omvckxoF9OI',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -47,8 +49,10 @@ const dataLatihanFisik = [
             'Segera lakukan lateral shuffle cepat menuju cone kiri atau kanan tanpa menyilangkan kaki.',
             'Berhenti penuh (stick) dalam posisi kuda-kuda rendah stabil selama 1–2 detik, lalu kembali ke tengah dan ulangi ke sisi berlawanan.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_02.jpg',
+        video_latihan: 'video/fisik_02.mp4',
+        sumber_video: 'YouTube - Top Tennis Training - Pro Tennis Lessons (@TopTennisTrainingOfficial)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=J1UhPl1UrYs',
         sumber: 'Program Latihan Fisik Soft Tennis.md (#6)'
     },
 
@@ -67,8 +71,10 @@ const dataLatihanFisik = [
             'Mendaratlah secara lembut pada bagian depan telapak kaki (balls of the feet) dengan lutut sedikit mengeper.',
             'Atur pola napas agar tetap stabil; lakukan 1–2 menit per set (3–4 set) dengan istirahat 45–60 detik.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_03.jpg',
+        video_latihan: 'video/fisik_03.mp4',
+        sumber_video: 'YouTube - Well+Good (@Wellandgood)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=u3zgHI8QnqE',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -85,8 +91,10 @@ const dataLatihanFisik = [
             'Untuk sesi tes berkala (Initial/Mid/Final Test): berlari bolak-balik sejauh 20 meter mengikuti irama audio 20m Bleep Test hingga batas maksimal atlet.',
             'Catat jumlah level/shuttle atau rata-rata RPE setelah sesi selesai untuk pemantauan progres.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_04.jpg',
+        video_latihan: 'video/fisik_04.mp4',
+        sumber_video: 'YouTube - Seconds Interval Timer (@SecondsIntervalTimer)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=WVXTMqpPkj0',
         sumber: 'Program Latihan Fisik Soft Tennis.md (#17) & Periodisasi'
     },
 
@@ -105,8 +113,10 @@ const dataLatihanFisik = [
             'Lakukan pengereman terkendali dengan menurunkan pinggul dan langkah pendek tepat di garis target tanpa terpeleset.',
             'Segera bergerak mundur (backpedal) atau side-step kembali ke posisi awal, istirahat penuh 60 detik sebelum repetisi berikutnya.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_05.jpg',
+        video_latihan: 'video/fisik_05.mp4',
+        sumber_video: 'YouTube - EARTHSTRONG TRAINING (@CoachBrix)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=WVmGIlxUMLU',
         sumber: 'Program Latihan Fisik Soft Tennis.md (#8) & program Fisil 1-1.docx (Hari 1 Feb)'
     },
     {
@@ -123,8 +133,10 @@ const dataLatihanFisik = [
             'Berhenti stabil dan lakukan gerak ayunan volley atau smash bayangan dengan postur seimbang.',
             'Kembali jogging ringan ke baseline dan tunggu pemulihan napas sebelum repetisi berikutnya.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_06.jpg',
+        video_latihan: 'video/fisik_06.mp4',
+        sumber_video: 'YouTube - Online Tennis Instruction (@OnlineTennisInstruction)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=D3yagun47-4',
         sumber: 'program Fisil 1-1.docx (Hari 6 & 8 Feb)'
     },
 
@@ -143,8 +155,10 @@ const dataLatihanFisik = [
             'Lakukan ayunan kaki (leg swings) ke depan-belakang dan menyamping masing-masing 8–10 kali per kaki sambil menjaga keseimbangan.',
             'Lanjutkan dengan hip openers (lunge rendah disertai rotasi dada ke atas) 6–8 kali per sisi dan mobilitas pergelangan kaki sebelum masuk latihan utama.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_07.jpg',
+        video_latihan: 'video/fisik_07.mp4',
+        sumber_video: 'YouTube - Squat University (@SquatUniversity)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=-CiWQ2IvY34',
         sumber: 'latihan fisik.docx (Catatan Tambahan) & .md (Pemanasan)'
     },
     {
@@ -161,8 +175,10 @@ const dataLatihanFisik = [
             'Lanjutkan pendinginan dengan peregangan statis otot betis, paha depan, hamstring, fleksor pinggul, dan dada-punggung masing-masing ditahan 20–30 detik.',
             'Atur pernapasan lambat dan hindari peregangan bahu yang dipaksakan hingga menimbulkan nyeri tajam.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_08.jpg',
+        video_latihan: 'video/fisik_08.mp4',
+        sumber_video: 'YouTube - Momenta Chiropractic (@momentachiropractic)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=8UZT_SElGlc',
         sumber: 'latihan fisik.docx & Program Latihan Fisik Soft Tennis.md (#14 & Pendinginan)'
     },
 
@@ -181,8 +197,10 @@ const dataLatihanFisik = [
             'Tangkap pantulan bola (jika menggunakan dinding) atau ambil kembali dengan postur aman, lalu ulangi.',
             'Lakukan 6–10 lemparan per sisi selama 3 set dengan istirahat 60–90 detik; fokus pada kecepatan lemparan, bukan menambah beban terlalu berat.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_09.jpg',
+        video_latihan: 'video/fisik_09.mp4',
+        sumber_video: 'YouTube - Muscle & Motion (@MuscleandMotion)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=862y57v-u5k',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -199,8 +217,10 @@ const dataLatihanFisik = [
             'Mendaratlah dengan lembut dan senyap pada posisi setengah jongkok stabil (lutut sejajar jari kaki, tidak ambruk ke dalam) dan tahan (stick) selama 2 detik.',
             'Berhenti atau kurangi set apabila tinggi lompatan menurun drastis atau pendaratan mulai berisik/tidak stabil.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_10.jpg',
+        video_latihan: 'video/fisik_10.mp4',
+        sumber_video: 'YouTube - Pat Cormier (@patcormier7849)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=o3RHQZZ3ocU',
         sumber: 'Program Latihan Fisik Soft Tennis.md (#4 & #7)'
     },
 
@@ -219,8 +239,10 @@ const dataLatihanFisik = [
             'Dorong tubuh kembali ke posisi awal melalui telapak kaki depan sambil menjaga punggung tetap netral.',
             'Lakukan 8–12 repetisi per sisi selama 3 set dengan istirahat sekitar 60 detik antar set.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_11.jpg',
+        video_latihan: 'video/fisik_11.mp4',
+        sumber_video: 'YouTube - Get Exercise Confident (@GetExerciseConfident)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=la0pLPq-3A8',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -237,8 +259,10 @@ const dataLatihanFisik = [
             'Turunkan kaki kiri kembali ke lantai secara terkendali, diikuti kaki kanan.',
             'Lakukan 10–14 repetisi per kaki selama 3 set dengan istirahat 60 detik.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_12.jpg',
+        video_latihan: 'video/fisik_12.mp4',
+        sumber_video: 'YouTube - Criticalbench (@Criticalbench)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=2Aql4qSJ9YY',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -255,8 +279,10 @@ const dataLatihanFisik = [
             'Angkat satu tangan dan sentuh bahu sisi berlawanan secara perlahan tanpa membiarkan pinggul miring atau bergoyang, lalu turunkan kembali dan ganti sisi.',
             'Lakukan 6–10 sentuhan per sisi selama 3 set dengan istirahat 45–60 detik.'
         ],
-        gambar_latihan: '',
-        video_latihan: '',
+        gambar_latihan: 'assets/fisik_13.jpg',
+        video_latihan: 'video/fisik_13.mp4',
+        sumber_video: 'YouTube - The Active Life (@TheActiveLife)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=8rgurWd-PB8',
         sumber: 'latihan fisik.docx'
     }
 ];
