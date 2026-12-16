@@ -678,8 +678,19 @@
                     <small>Dokumentasi foto gerakan latihan akan ditampilkan di sini.</small>
                </div>`;
 
+        const sumberVideoText = ex.sumber_video || '';
+        const videoOverlayHtml = sumberVideoText
+            ? `<div class="video-source-overlay"><span class="video-source-dot"></span><span>Sumber: ${escapeHtml(sumberVideoText)}</span></div>`
+            : '';
+
         const vidBlock = ex.video_latihan
-            ? `<video controls class="vl-detail-video" src="${escapeHtml(ex.video_latihan)}"></video>`
+            ? `<div class="vl-video-box">
+                    <div class="video-player-frame">
+                        <video playsinline controls preload="metadata" class="vl-detail-video" src="${escapeHtml(ex.video_latihan)}"></video>
+                        ${videoOverlayHtml}
+                    </div>
+                    ${sumberVideoText ? `<p class="vl-video-credit"><i>Sumber / Pemilik Video: ${escapeHtml(sumberVideoText)}</i></p>` : ''}
+               </div>`
             : `<div class="vl-modal-ph video">
                     <span style="font-size:1.7rem;">&#127909;</span>
                     <strong>Video Peragaan Belum Tersedia</strong>
