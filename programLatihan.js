@@ -1,7 +1,8 @@
 /**
- * Modul Program Latihan (Bulanan | Mingguan | Harian)
- * Membaca global `dataJadwal` dari ekstraksi_jadwal-program_latihan.js
- * Modular: cukup panggil ProgramLatihanModule.init('id-container')
+ * Modul Program Latihan & Variasi Latihan Fisik Soft Tennis
+ * - Merender #program-latihan-root (Bulanan | Mingguan Pagi–Sore | Harian)
+ * - Merender #variasi-latihan-root (Katalog 13 Variasi Latihan Fisik dalam 6 Kategori Pembimbing)
+ * - Menyediakan modal detail 5 atribut wajib Pembimbing + slot gambar & video siap isi
  */
 (function (global) {
     'use strict';
@@ -12,12 +13,16 @@
     ];
 
     const state = {
-        containerId: 'program-latihan-root',
+        programContainerId: 'program-latihan-root',
+        variasiContainerId: 'variasi-latihan-root',
         activeView: 'bulanan', // 'bulanan' | 'mingguan' | 'harian'
         filterMonth: 'all',
         filterWeek: 'all',
+        filterFase: 'all',
         filterDayType: 'all',
-        searchQuery: ''
+        searchQuery: '',
+        varKategori: 'all',
+        varSearch: ''
     };
 
     function escapeHtml(str) {
@@ -28,6 +33,25 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
+    }
+
+    function getDataset() {
+        if (typeof dataJadwal !== 'undefined' && Array.isArray(dataJadwal)) return dataJadwal;
+        return Array.isArray(global.dataJadwal) ? global.dataJadwal : [];
+    }
+
+    function getVariasi() {
+        if (typeof dataLatihanFisik !== 'undefined' && Array.isArray(dataLatihanFisik)) return dataLatihanFisik;
+        return Array.isArray(global.dataLatihanFisik) ? global.dataLatihanFisik : [];
+    }
+
+    function getKategori() {
+        if (typeof kategoriFisik !== 'undefined' && Array.isArray(kategoriFisik)) return kategoriFisik;
+        return Array.isArray(global.kategoriFisik) ? global.kategoriFisik : [];
+    }
+
+    function findExerciseById(id) {
+        return getVariasi().find(v => v.id_latihan === id);
     }
 
     function getMonthKey(dateStr) {
@@ -48,111 +72,78 @@
 
     function getPhaseClass(fase = '') {
         const lower = fase.toLowerCase();
-        if (lower.includes('pre-comp')) return 'pre';
+        if (lower.includes('transisi') || lower.includes('transition')) return 'trans';
+        if (lower.includes('pre-comp') || lower.includes('comp')) return 'pre';
         if (lower.includes('specific')) return 'sp';
         return '';
     }
 
-    function getDataset() {
-        if (typeof dataJadwal !== 'undefined' && Array.isArray(dataJadwal)) {
-            return dataJadwal;
+    function getSessionColorClass(item) {
+        if (!item) return 'pl-border-rutin';
+        if (item.event_type === 'competition') return 'pl-border-kejuprov';
+        if (item.event_type === 'trial') return 'pl-border-ujicoba';
+        if (item.testing_label) return 'pl-border-tes';
+        if (item.event_type === 'intensive' || (item.tanggal >= '2026-10-10' && item.tanggal <= '2026-10-24')) return 'pl-border-tc';
+        if (item.event_type === 'transition') return 'pl-border-transisi';
+        return 'pl-border-rutin';
+    }
+
+    function getGroupColorClass(sessions) {
+        if (!sessions || !sessions.length) return 'pl-border-rutin';
+        const types = sessions.map(getSessionColorClass);
+        const priority = [
+            'pl-border-kejuprov',
+            'pl-border-ujicoba',
+            'pl-border-tes',
+            'pl-border-tc',
+            'pl-border-transisi',
+            'pl-border-rutin'
+        ];
+        for (const p of priority) {
+            if (types.includes(p)) return p;
         }
-        return Array.isArray(global.dataJadwal) ? global.dataJadwal : [];
+        return 'pl-border-rutin';
     }
 
-    function groupByMonth(items) {
-        const map = new Map();
-        items.forEach(item => {
-            const key = getMonthKey(item.tanggal);
-            if (!map.has(key)) map.set(key, []);
-            map.get(key).push(item);
-        });
-        return Array.from(map.entries()).map(([monthKey, sessions]) => {
-            const totalMinutes = sessions.reduce((sum, s) => sum + (s.durasi_menit || 0), 0);
-            const avgRpe = sessions.length
-                ? (sessions.reduce((sum, s) => sum + (s.rpe_rata_rata || 0), 0) / sessions.length).toFixed(1)
-                : '0.0';
-            const materiSet = new Set();
-            sessions.forEach(s => {
-                (s.materi_inti || []).forEach(m => {
-                    if (m.nama_materi) materiSet.add(m.nama_materi);
-                });
-            });
-            const first = sessions[0] || {};
-            return {
-                monthKey,
-                monthLabel: formatMonthLabel(monthKey),
-                mesosiklus: first.mesosiklus || '-',
-                fase: first.fase || '-',
-                sessions,
-                totalSessions: sessions.length,
-                totalHours: (totalMinutes / 60).toFixed(0),
-                avgRpe,
-                materiList: Array.from(materiSet)
-            };
-        });
+    function renderExerciseChipsHtml(ids) {
+        if (!ids || !ids.length) return '';
+        const chips = ids.map(id => {
+            const ex = findExerciseById(id);
+            if (!ex) return '';
+            const shortName = ex.nama_latihan.split('(')[0].trim();
+            return `<button type="button" class="pl-ex-chip" onclick="ProgramLatihanModule.openExerciseModal('${ex.id_latihan}')" title="Klik untuk melihat 5 atribut lengkap">${escapeHtml(shortName)}</button>`;
+        }).filter(Boolean).join('');
+        return chips ? `<div class="pl-ex-chip-row">${chips}</div>` : '';
     }
 
-    function groupByWeek(items) {
-        const map = new Map();
-        items.forEach(item => {
-            const wk = item.minggu_ke || 0;
-            if (!map.has(wk)) map.set(wk, []);
-            map.get(wk).push(item);
-        });
-        return Array.from(map.entries())
-            .sort((a, b) => a[0] - b[0])
-            .map(([mingguKe, sessions]) => {
-                const totalMinutes = sessions.reduce((sum, s) => sum + (s.durasi_menit || 0), 0);
-                const avgRpe = sessions.length
-                    ? (sessions.reduce((sum, s) => sum + (s.rpe_rata_rata || 0), 0) / sessions.length).toFixed(1)
-                    : '0.0';
-                const first = sessions[0] || {};
-                const last = sessions[sessions.length - 1] || first;
-                return {
-                    mingguKe,
-                    isoWeek: first.iso_week || '-',
-                    monthKey: getMonthKey(first.tanggal),
-                    monthLabel: formatMonthLabel(getMonthKey(first.tanggal)),
-                    fase: first.fase || '-',
-                    mesosiklus: first.mesosiklus || '-',
-                    dateRange: sessions.length > 1
-                        ? `${formatDateIndo(first.tanggal)} – ${formatDateIndo(last.tanggal)}`
-                        : formatDateIndo(first.tanggal),
-                    totalHours: (totalMinutes / 60).toFixed(0),
-                    avgRpe,
-                    sessions
-                };
-            });
-    }
-
+    // ===================== PROGRAM LATIHAN =====================
     function renderKpiStrip(items) {
         const totalSessions = items.length;
         const weeks = new Set(items.map(i => i.minggu_ke)).size;
         const totalHours = Math.round(items.reduce((s, i) => s + (i.durasi_menit || 0), 0) / 60);
-        const mesocycles = new Set(items.map(i => i.mesosiklus)).size;
+        const variasiCount = getVariasi().length;
 
         return `
             <div class="pl-kpi-grid">
                 <div class="pl-kpi-card">
-                    <span class="pl-kpi-label">Total Sesi Persiapan</span>
-                    <span class="pl-kpi-value">${totalSessions} Sesi</span>
-                    <span class="pl-kpi-sub">Juni – Oktober 2026</span>
+                    <span class="pl-kpi-label">Total Agenda Makrosiklus</span>
+                    <span class="pl-kpi-value">${totalSessions} Agenda</span>
+                    <span class="pl-kpi-sub">20 Des 2025 – Des 2026 (3 Fase)</span>
                 </div>
                 <div class="pl-kpi-card">
                     <span class="pl-kpi-label">Siklus Mingguan</span>
-                    <span class="pl-kpi-value">${weeks} Minggu</span>
-                    <span class="pl-kpi-sub">Senin (2 Jam) & Sabtu (4 Jam)</span>
+                    <span class="pl-kpi-value">${weeks} Mikrosiklus</span>
+                    <span class="pl-kpi-sub">Sen, Rab, Sab + Harian 1–10 Feb</span>
                 </div>
                 <div class="pl-kpi-card">
                     <span class="pl-kpi-label">Total Volume Latihan</span>
                     <span class="pl-kpi-value">${totalHours} Jam</span>
-                    <span class="pl-kpi-sub">6 Jam Latihan / Minggu</span>
+                    <span class="pl-kpi-sub">Termasuk Kompetisi &amp; Transisi</span>
                 </div>
                 <div class="pl-kpi-card">
-                    <span class="pl-kpi-label">Struktur Makrosiklus</span>
-                    <span class="pl-kpi-value">${mesocycles} Mesosiklus</span>
-                    <span class="pl-kpi-sub">Target Porprov: 1–7 Nov 2026</span>
+                    <span class="pl-kpi-label">Variasi Latihan Fisik</span>
+                    <span class="pl-kpi-value">${variasiCount} Gerakan</span>
+                    <span class="pl-kpi-sub">6 Kategori Biomotor Pembimbing</span>
                 </div>
             </div>
         `;
@@ -164,9 +155,9 @@
         const dayCount = items.length;
 
         const hints = {
-            bulanan: 'Ringkasan mesosiklus dan fokus materi per bulan.',
-            mingguan: 'Rekap beban dan materi gabungan Senin + Sabtu tiap minggu.',
-            harian: 'Rincian alur sesi menit demi menit dan tujuan latihan.'
+            bulanan: 'Ringkasan mesosiklus, fase makro, dan variasi fisik per bulan.',
+            mingguan: 'Rekap mikrosiklus mingguan (Sesi Sore untuk rutin/transisi; Pagi–Selesai untuk TC, Uji Coba & Kejuaraan).',
+            harian: 'Rincian alur sesi menit demi menit, 1–10 Feb harian, dan klik chip untuk detail gerakan.'
         };
 
         return `
@@ -191,59 +182,67 @@
     }
 
     function renderMonthlyView(items) {
-        const months = groupByMonth(items);
-        if (!months.length) {
-            return `<div class="pl-empty">Data program latihan belum tersedia.</div>`;
-        }
+        const map = new Map();
+        items.forEach(item => {
+            const key = getMonthKey(item.tanggal);
+            if (!map.has(key)) map.set(key, []);
+            map.get(key).push(item);
+        });
 
-        const cards = months.map(m => `
-            <article class="pl-month-card">
-                <div>
-                    <div class="pl-month-top">
-                        <div>
-                            <span class="pl-badge pl-badge-meso">${escapeHtml(m.mesosiklus)}</span>
-                            <h3 class="pl-month-title" style="margin-top: 0.45rem;">${escapeHtml(m.monthLabel)}</h3>
+        const cards = Array.from(map.entries()).map(([monthKey, sessions]) => {
+            const totalMinutes = sessions.reduce((sum, s) => sum + (s.durasi_menit || 0), 0);
+            const avgRpe = sessions.length
+                ? (sessions.reduce((sum, s) => sum + (s.rpe_rata_rata || 0), 0) / sessions.length).toFixed(1)
+                : '0.0';
+            const mesos = Array.from(new Set(sessions.map(s => s.mesosiklus))).join(' · ');
+            const faseMakro = Array.from(new Set(sessions.map(s => s.fase_makro || s.fase))).join(' / ');
+            const exIds = Array.from(new Set(sessions.flatMap(s => s.latihan_fisik_ids || []))).slice(0, 6);
+
+            return `
+                <article class="pl-month-card ${getGroupColorClass(sessions)}">
+                    <div>
+                        <div class="pl-month-top">
+                            <span class="pl-badge pl-badge-meso">${escapeHtml(mesos)}</span>
+                            <h3 class="pl-month-title">${escapeHtml(formatMonthLabel(monthKey))}</h3>
+                            <span class="pl-badge pl-badge-phase ${getPhaseClass(faseMakro)}">${escapeHtml(faseMakro)}</span>
                         </div>
-                        <span class="pl-badge pl-badge-phase ${getPhaseClass(m.fase)}">${escapeHtml(m.fase)}</span>
+
+                        <div class="pl-month-stats" style="margin-top: 0.85rem;">
+                            <div class="pl-stat-item">
+                                <span>Agenda</span>
+                                <strong>${sessions.length}x</strong>
+                            </div>
+                            <div class="pl-stat-item">
+                                <span>Total Durasi</span>
+                                <strong>${Math.round(totalMinutes / 60)} Jam</strong>
+                            </div>
+                            <div class="pl-stat-item">
+                                <span>RPE Rata-rata</span>
+                                <strong>${avgRpe}/10</strong>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 0.85rem;">
+                            <div style="font-size: 0.76rem; font-weight: 600; color: #64748b; margin-bottom: 0.35rem;">
+                                Variasi Latihan Fisik (klik untuk 5 atribut):
+                            </div>
+                            ${renderExerciseChipsHtml(exIds)}
+                        </div>
                     </div>
 
-                    <div class="pl-month-stats" style="margin-top: 0.9rem;">
-                        <div class="pl-stat-item">
-                            <span>Jumlah Sesi</span>
-                            <strong>${m.totalSessions}x</strong>
-                        </div>
-                        <div class="pl-stat-item">
-                            <span>Total Durasi</span>
-                            <strong>${m.totalHours} Jam</strong>
-                        </div>
-                        <div class="pl-stat-item">
-                            <span>RPE Rata-rata</span>
-                            <strong>${m.avgRpe}/10</strong>
-                        </div>
+                    <div class="pl-month-actions">
+                        <button type="button" class="pl-btn-link"
+                            onclick="ProgramLatihanModule.jumpToMonth('mingguan', '${monthKey}')">
+                            Lihat Mingguan &rarr;
+                        </button>
+                        <button type="button" class="pl-btn-secondary"
+                            onclick="ProgramLatihanModule.jumpToMonth('harian', '${monthKey}')">
+                            Detail ${sessions.length} Sesi
+                        </button>
                     </div>
-
-                    <div style="margin-top: 0.9rem;">
-                        <div style="font-size: 0.78rem; font-weight: 600; color: #64748b; margin-bottom: 0.4rem;">
-                            Fokus Materi Inti:
-                        </div>
-                        <div class="pl-materi-chips">
-                            ${m.materiList.map(mat => `<span class="pl-chip">${escapeHtml(mat)}</span>`).join('')}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pl-month-actions">
-                    <button type="button" class="pl-btn-link"
-                        onclick="ProgramLatihanModule.jumpToMonth('mingguan', '${m.monthKey}')">
-                        Lihat Mingguan &rarr;
-                    </button>
-                    <button type="button" class="pl-btn-secondary"
-                        onclick="ProgramLatihanModule.jumpToMonth('harian', '${m.monthKey}')">
-                        Detail ${m.totalSessions} Sesi
-                    </button>
-                </div>
-            </article>
-        `).join('');
+                </article>
+            `;
+        }).join('');
 
         return `<div class="pl-month-grid">${cards}</div>`;
     }
@@ -265,25 +264,39 @@
                         ${monthKeys.map(k => `<option value="${k}" ${state.filterMonth === k ? 'selected' : ''}>${escapeHtml(formatMonthLabel(k))}</option>`).join('')}
                     </select>
                 </div>
+                <div class="pl-filter-group">
+                    <label for="plFilterFase">Fase Makro</label>
+                    <select id="plFilterFase" onchange="ProgramLatihanModule.updateFilter('filterFase', this.value)">
+                        <option value="all">Semua Fase</option>
+                        <option value="Fase 1: Persiapan" ${state.filterFase === 'Fase 1: Persiapan' ? 'selected' : ''}>Fase 1: Persiapan</option>
+                        <option value="Fase 2: Kompetisi" ${state.filterFase === 'Fase 2: Kompetisi' ? 'selected' : ''}>Fase 2: Kompetisi</option>
+                        <option value="Fase 3: Transisi" ${state.filterFase === 'Fase 3: Transisi' ? 'selected' : ''}>Fase 3: Transisi</option>
+                    </select>
+                </div>
                 ${includeWeekAndSearch ? `
                     <div class="pl-filter-group">
-                        <label for="plFilterWeek">Minggu Ke</label>
+                        <label for="plFilterWeek">Mikrosiklus</label>
                         <select id="plFilterWeek" onchange="ProgramLatihanModule.updateFilter('filterWeek', this.value)">
-                            <option value="all">Semua Minggu</option>
-                            ${weekNums.map(w => `<option value="${w}" ${String(state.filterWeek) === String(w) ? 'selected' : ''}>Minggu ke-${w}</option>`).join('')}
+                            <option value="all">Semua Mikro</option>
+                            ${weekNums.map(w => `<option value="${w}" ${String(state.filterWeek) === String(w) ? 'selected' : ''}>Mikro ${w}</option>`).join('')}
                         </select>
                     </div>
                     <div class="pl-filter-group">
-                        <label for="plFilterDay">Hari / Sesi</label>
+                        <label for="plFilterDay">Hari</label>
                         <select id="plFilterDay" onchange="ProgramLatihanModule.updateFilter('filterDayType', this.value)">
                             <option value="all">Semua Hari</option>
-                            <option value="Senin" ${state.filterDayType === 'Senin' ? 'selected' : ''}>Senin (2 Jam)</option>
-                            <option value="Sabtu" ${state.filterDayType === 'Sabtu' ? 'selected' : ''}>Sabtu (4 Jam)</option>
+                            <option value="Senin" ${state.filterDayType === 'Senin' ? 'selected' : ''}>Senin</option>
+                            <option value="Rabu" ${state.filterDayType === 'Rabu' ? 'selected' : ''}>Rabu</option>
+                            <option value="Sabtu" ${state.filterDayType === 'Sabtu' ? 'selected' : ''}>Sabtu</option>
+                            <option value="Minggu" ${state.filterDayType === 'Minggu' ? 'selected' : ''}>Minggu</option>
+                            <option value="Selasa" ${state.filterDayType === 'Selasa' ? 'selected' : ''}>Selasa</option>
+                            <option value="Kamis" ${state.filterDayType === 'Kamis' ? 'selected' : ''}>Kamis</option>
+                            <option value="Jumat" ${state.filterDayType === 'Jumat' ? 'selected' : ''}>Jumat</option>
                         </select>
                     </div>
-                    <div class="pl-filter-group" style="flex: 1.5;">
-                        <label for="plSearchInput">Cari Materi / Aktivitas</label>
-                        <input id="plSearchInput" type="search" placeholder="Misal: Forehand, Bleep, Taktik..."
+                    <div class="pl-filter-group" style="flex: 1.4;">
+                        <label for="plSearchInput">Cari Sesi / Latihan</label>
+                        <input id="plSearchInput" type="search" placeholder="Misal: 1-10 Feb, Bleep, Medicine Ball..."
                             value="${escapeHtml(state.searchQuery)}"
                             oninput="ProgramLatihanModule.updateSearch(this.value)">
                     </div>
@@ -298,59 +311,79 @@
     }
 
     function renderWeeklyView(items) {
-        let weeks = groupByWeek(items);
-        if (state.filterMonth !== 'all') {
-            weeks = weeks.filter(w => w.sessions.some(s => getMonthKey(s.tanggal) === state.filterMonth));
-        }
-
         const filterHtml = renderFilterBar(items, false);
+        const wkMap = new Map();
+        items.forEach(item => {
+            if (state.filterMonth !== 'all' && getMonthKey(item.tanggal) !== state.filterMonth) return;
+            if (state.filterFase !== 'all' && item.fase_makro !== state.filterFase) return;
+            if (!wkMap.has(item.minggu_ke)) wkMap.set(item.minggu_ke, []);
+            wkMap.get(item.minggu_ke).push(item);
+        });
+
+        const weeks = Array.from(wkMap.entries()).sort((a, b) => a[0] - b[0]);
         if (!weeks.length) {
-            return filterHtml + `<div class="pl-empty">Tidak ada jadwal minggu pada bulan yang dipilih.</div>`;
+            return filterHtml + `<div class="pl-empty">Tidak ada mikrosiklus yang cocok dengan filter.</div>`;
         }
 
-        const listHtml = weeks.map(w => `
-            <article class="pl-week-card">
-                <div class="pl-week-header">
-                    <div class="pl-week-title">
-                        <h3>Minggu ke-${w.mingguKe} (${escapeHtml(w.isoWeek)})</h3>
-                        <span class="pl-badge pl-badge-meso">${escapeHtml(w.mesosiklus)}</span>
-                        <span class="pl-badge pl-badge-phase ${getPhaseClass(w.fase)}">${escapeHtml(w.fase)}</span>
-                        <span class="pl-badge pl-badge-dur">${w.totalHours} Jam Total</span>
-                        <span class="pl-badge pl-badge-rpe">RPE ${w.avgRpe}</span>
-                    </div>
-                    <button type="button" class="pl-btn-link"
-                        onclick="ProgramLatihanModule.jumpToWeek(${w.mingguKe})">
-                        Buka Detail Harian &rarr;
-                    </button>
-                </div>
-
-                <div style="font-size: 0.84rem; color: #64748b; margin-bottom: 0.75rem;">
-                    Rentang Tanggal: <strong>${escapeHtml(w.dateRange)}</strong>
-                </div>
-
-                <div class="pl-week-sessions">
-                    ${w.sessions.map(s => `
-                        <div class="pl-week-day-box">
-                            <div class="pl-week-day-head">
-                                <strong>Sesi #${s.no} &middot; ${escapeHtml(s.hari)}, ${escapeHtml(formatDateIndo(s.tanggal))}</strong>
-                                <span class="pl-badge pl-badge-dur ${s.hari === 'Sabtu' ? 'sabtu' : ''}">${s.durasi_jam} Jam</span>
-                            </div>
-                            <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 0.45rem;">
-                                ${escapeHtml(s.sesi)}
-                            </div>
-                            <ul class="pl-week-materi-list">
-                                ${(s.materi_inti || []).map(m => `
-                                    <li>
-                                        <span>&bull; ${escapeHtml(m.nama_materi)}</span>
-                                        <span style="color:#64748b; font-weight:600;">${m.durasi_menit} mnt</span>
-                                    </li>
-                                `).join('')}
-                            </ul>
+        const listHtml = weeks.map(([wk, list]) => {
+            const first = list[0];
+            const last = list[list.length - 1];
+            const dateRange = list.length > 1
+                ? `${formatDateIndo(first.tanggal)} – ${formatDateIndo(last.tanggal)}`
+                : formatDateIndo(first.tanggal);
+            return `
+                <article class="pl-week-card ${getGroupColorClass(list)}">
+                    <div class="pl-week-header">
+                        <div class="pl-week-title">
+                            <h3>Mikro ${wk} (${escapeHtml(first.iso_week)})</h3>
+                            <span class="pl-badge pl-badge-meso">${escapeHtml(first.mesosiklus)}</span>
+                            <span class="pl-badge pl-badge-phase ${getPhaseClass(first.fase_makro)}">${escapeHtml(first.fase_makro)}</span>
+                            <span class="pl-badge pl-badge-dur">${list.length} Sesi</span>
                         </div>
-                    `).join('')}
-                </div>
-            </article>
-        `).join('');
+                        <button type="button" class="pl-btn-link" onclick="ProgramLatihanModule.jumpToWeek(${wk})">
+                            Buka Detail Harian &rarr;
+                        </button>
+                    </div>
+                    <div style="font-size: 0.83rem; color: #64748b; margin-bottom: 0.7rem;">
+                        Rentang Tanggal: <strong>${escapeHtml(dateRange)}</strong>
+                    </div>
+                    <div class="pl-micro-table-wrap">
+                        <table class="pl-micro-table">
+                            <thead>
+                                <tr>
+                                    <th>Hari &amp; Tanggal</th>
+                                    <th>Jadwal &amp; Fokus Sesi</th>
+                                    <th>Zona / Lokasi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${list.map(s => {
+                                    const isFullDay = Boolean(s.sesi_pagi && !s.sesi_sore);
+                                    const slotBadge = isFullDay
+                                        ? `<span class="pl-badge pl-badge-phase sp" style="margin-bottom:0.3rem;">&#9728;&#65039; Sesi Pagi &ndash; Selesai</span>`
+                                        : `<span class="pl-badge pl-badge-phase" style="margin-bottom:0.3rem;">&#127749; Sesi Sore</span>`;
+                                    const slotText = isFullDay ? s.sesi_pagi : (s.sesi_sore || s.sesi);
+                                    return `
+                                    <tr>
+                                        <td><strong>${escapeHtml(s.hari)}</strong><br><small>${escapeHtml(formatDateIndo(s.tanggal))}</small></td>
+                                        <td>
+                                            ${slotBadge}
+                                            <div>${escapeHtml(slotText)}</div>
+                                            ${renderExerciseChipsHtml((s.latihan_fisik_ids || []).slice(0, 4))}
+                                        </td>
+                                        <td>
+                                            <span class="pl-badge pl-badge-rpe">${escapeHtml(s.zona_intensitas || 'RPE ' + s.rpe_rata_rata)}</span><br>
+                                            <small style="color:#64748b;">${escapeHtml(s.tempat)}</small>
+                                        </td>
+                                    </tr>
+                                `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            `;
+        }).join('');
 
         return filterHtml + `<div class="pl-week-list">${listHtml}</div>`;
     }
@@ -361,14 +394,13 @@
 
         const filtered = items.filter(item => {
             if (state.filterMonth !== 'all' && getMonthKey(item.tanggal) !== state.filterMonth) return false;
+            if (state.filterFase !== 'all' && item.fase_makro !== state.filterFase) return false;
             if (state.filterWeek !== 'all' && String(item.minggu_ke) !== String(state.filterWeek)) return false;
             if (state.filterDayType !== 'all' && item.hari !== state.filterDayType) return false;
             if (q) {
                 const haystack = [
-                    item.fase,
-                    item.mesosiklus,
-                    item.utama,
-                    item.tujuan_latihan,
+                    item.tanggal, item.hari, item.fase, item.fase_makro,
+                    item.mesosiklus, item.utama, item.tujuan_latihan, item.tempat,
                     ...(item.rincian_aktivitas || []).map(r => `${r.tahap} ${r.aktivitas}`)
                 ].join(' ').toLowerCase();
                 if (!haystack.includes(q)) return false;
@@ -378,22 +410,22 @@
 
         const metaBar = `
             <div class="pl-daily-meta-bar">
-                <span>Menampilkan <strong>${filtered.length}</strong> dari ${items.length} sesi latihan</span>
-                <span>Klik filter di atas untuk menyaring per bulan, minggu, atau kata kunci materi</span>
+                <span>Menampilkan <strong>${filtered.length}</strong> dari ${items.length} sesi</span>
+                <span>Klik chip gerakan pada tiap sesi untuk membuka 5 atribut lengkap latihan fisik</span>
             </div>
         `;
 
         if (!filtered.length) {
-            return filterHtml + metaBar + `<div class="pl-empty">Tidak ditemukan sesi latihan yang sesuai dengan filter.</div>`;
+            return filterHtml + metaBar + `<div class="pl-empty">Tidak ditemukan sesi latihan yang sesuai filter.</div>`;
         }
 
         const cardsHtml = filtered.map(item => {
             const rincian = item.rincian_aktivitas || [];
             const timelineHtml = rincian.map(r => {
                 const tahapLower = (r.tahap || '').toLowerCase();
-                const cls = tahapLower.includes('materi inti')
+                const cls = tahapLower.includes('fisik') || tahapLower.includes('materi')
                     ? 'is-core'
-                    : (tahapLower.includes('simulasi') ? 'is-sim' : '');
+                    : (tahapLower.includes('simulasi') || tahapLower.includes('uji') || tahapLower.includes('kompetisi') ? 'is-sim' : '');
                 return `
                     <div class="pl-timeline-item ${cls}">
                         <span class="pl-tahap-label">${escapeHtml(r.tahap)}</span>
@@ -406,7 +438,7 @@
             const tujuanLines = (item.tujuan_latihan || '').split('\n').filter(Boolean);
 
             return `
-                <article class="pl-day-card">
+                <article class="pl-day-card ${getSessionColorClass(item)}">
                     <div class="pl-day-header">
                         <div class="pl-day-title-wrap">
                             <div class="pl-day-title-row">
@@ -416,25 +448,40 @@
                             <div class="pl-day-subinfo">
                                 <span>&#128337; ${escapeHtml(item.sesi)}</span>
                                 <span>&#128205; ${escapeHtml(item.tempat)}</span>
-                                <span>Minggu ke-${item.minggu_ke} (${escapeHtml(item.iso_week)})</span>
+                                <span>Mikro ${item.minggu_ke} (${escapeHtml(item.iso_week)})</span>
                             </div>
                         </div>
                         <div class="pl-day-badges">
                             <span class="pl-badge pl-badge-meso">${escapeHtml(item.mesosiklus)}</span>
-                            <span class="pl-badge pl-badge-phase ${getPhaseClass(item.fase)}">${escapeHtml(item.fase)}</span>
-                            <span class="pl-badge pl-badge-dur ${item.hari === 'Sabtu' ? 'sabtu' : ''}">${item.durasi_menit} mnt</span>
+                            <span class="pl-badge pl-badge-phase ${getPhaseClass(item.fase_makro)}">${escapeHtml(item.zona_intensitas || item.fase)}</span>
                             <span class="pl-badge pl-badge-rpe">RPE ${item.rpe_rata_rata}/10</span>
+                            ${item.testing_label ? `<span class="pl-badge pl-badge-phase pre">${escapeHtml(item.testing_label)}</span>` : ''}
                         </div>
                     </div>
 
+                    <div class="pl-pagi-sore-grid" style="grid-template-columns: 1fr;">
+                        ${item.sesi_pagi
+                            ? `<div class="pl-slot-box pagi"><strong>&#9728;&#65039; Sesi Pagi &ndash; Selesai:</strong> ${escapeHtml(item.sesi_pagi)}</div>`
+                            : `<div class="pl-slot-box sore"><strong>&#127749; Sesi Sore:</strong> ${escapeHtml(item.sesi_sore || item.sesi)}</div>`
+                        }
+                    </div>
+
                     <div class="pl-day-body">
-                        <div class="pl-timeline">
-                            ${timelineHtml}
-                        </div>
                         <aside class="pl-goal-box">
-                            <h4>&#127919; Tujuan & Fokus Latihan</h4>
+                            <h4>&#127919; Tujuan &amp; Fokus Latihan</h4>
                             ${tujuanLines.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
                         </aside>
+                        <div class="pl-timeline">
+                            ${timelineHtml}
+                            ${item.latihan_fisik_ids && item.latihan_fisik_ids.length ? `
+                                <div style="margin-top:0.45rem;">
+                                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; margin-bottom:0.3rem;">
+                                        Variasi Latihan Fisik Terkait (klik untuk detail 5 atribut):
+                                    </div>
+                                    ${renderExerciseChipsHtml(item.latihan_fisik_ids)}
+                                </div>
+                            ` : ''}
+                        </div>
                     </div>
                 </article>
             `;
@@ -443,90 +490,277 @@
         return filterHtml + metaBar + `<div class="pl-daily-list">${cardsHtml}</div>`;
     }
 
-    function render() {
-        const container = document.getElementById(state.containerId);
+    function renderProgram() {
+        const container = document.getElementById(state.programContainerId);
         if (!container) return;
 
         const items = getDataset();
         let bodyHtml = '';
-        if (state.activeView === 'bulanan') {
-            bodyHtml = renderMonthlyView(items);
-        } else if (state.activeView === 'mingguan') {
-            bodyHtml = renderWeeklyView(items);
-        } else {
-            bodyHtml = renderDailyView(items);
-        }
+        if (state.activeView === 'bulanan') bodyHtml = renderMonthlyView(items);
+        else if (state.activeView === 'mingguan') bodyHtml = renderWeeklyView(items);
+        else bodyHtml = renderDailyView(items);
 
         container.innerHTML = `
             <div class="pl-wrapper">
                 <div class="pl-header">
-                    <h2>Program Latihan Soft Tenis (Porprov Jabar 2026)</h2>
-                    <p>Panduan terstruktur 44 sesi latihan persiapan (Juni–Oktober 2026) menuju Pekan Olahraga Provinsi Jawa Barat pada 1–7 November 2026.</p>
+                    <h2>Program Latihan Fisik Soft Tenis (PORPROV Jabar 2026)</h2>
+                    <p>Panduan terintegrasi 166 agenda lintas 3 fase (Persiapan, Kompetisi, Transisi), slot Sesi Pagi/Sore, rincian harian 1–10 Feb, dan tautan ke 13 Variasi Latihan Fisik.</p>
                 </div>
                 ${renderKpiStrip(items)}
                 ${renderTabsBar(items)}
+                <div class="cal-legend" style="margin-bottom: 1rem;">
+                    <span><i class="cal-dot training"></i> Biru: Rutin</span>
+                    <span><i class="cal-dot intensive"></i> Hijau: TC</span>
+                    <span><i class="cal-dot testing"></i> Merah: Tes Berkala</span>
+                    <span><i class="cal-dot trial"></i> Ungu: Uji Coba</span>
+                    <span><i class="cal-dot competition"></i> Orange: Kejuprov / PORPROV</span>
+                    <span><i class="cal-dot transition"></i> Abu-abu: Transisi</span>
+                </div>
                 <div class="pl-content">${bodyHtml}</div>
             </div>
         `;
 
-        // Pertahankan fokus di input search saat mengetik
         if (state.activeView === 'harian' && state.searchQuery) {
             const input = document.getElementById('plSearchInput');
             if (input && document.activeElement !== input) {
                 input.focus();
-                const len = input.value.length;
-                input.setSelectionRange(len, len);
+                input.setSelectionRange(input.value.length, input.value.length);
             }
         }
     }
 
+    // ===================== VARIASI LATIHAN FISIK (6 KATEGORI) =====================
+    function renderVariasi() {
+        const container = document.getElementById(state.variasiContainerId);
+        if (!container) return;
+
+        const kats = getKategori();
+        const allEx = getVariasi();
+        const q = state.varSearch.trim().toLowerCase();
+
+        const filtered = allEx.filter(ex => {
+            if (state.varKategori !== 'all' && ex.kategori !== state.varKategori) return false;
+            if (q) {
+                const hay = `${ex.nama_latihan} ${ex.kategori} ${ex.tujuan_latihan} ${ex.alat_latihan} ${ex.gerak_latihan}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        const katButtons = `
+            <button type="button" class="vl-kat-btn ${state.varKategori === 'all' ? 'active' : ''}"
+                onclick="ProgramLatihanModule.setVarKategori('all')">
+                Semua Kategori (${allEx.length})
+            </button>
+            ${kats.map(k => {
+                const cnt = allEx.filter(e => e.kategori === k.id).length;
+                return `
+                    <button type="button" class="vl-kat-btn ${state.varKategori === k.id ? 'active' : ''}"
+                        onclick="ProgramLatihanModule.setVarKategori('${k.id}')">
+                        ${k.ikon} ${escapeHtml(k.id)} (${cnt})
+                    </button>
+                `;
+            }).join('')}
+        `;
+
+        const cardsHtml = filtered.map(ex => {
+            const katObj = kats.find(k => k.id === ex.kategori) || { ikon: '🏋️', warna: '#1e3a8a' };
+            const mediaPreview = ex.gambar_latihan
+                ? `<img src="${escapeHtml(ex.gambar_latihan)}" alt="${escapeHtml(ex.nama_latihan)}" class="vl-img-real">`
+                : `<div class="vl-img-placeholder">
+                        <div class="vl-ph-icon">${katObj.ikon}</div>
+                        <div class="vl-ph-text">Slot Gambar Latihan<br><small>field: <code>gambar_latihan</code> (siap diisi)</small></div>
+                   </div>`;
+
+            const videoTag = ex.video_latihan
+                ? `<span class="pl-badge pl-badge-phase">&#127909; Video Tersedia</span>`
+                : `<span class="pl-badge pl-badge-dur">&#127909; Slot Video Kosong</span>`;
+
+            return `
+                <article class="vl-card">
+                    ${mediaPreview}
+                    <div class="vl-card-body">
+                        <div class="vl-card-top">
+                            <span class="pl-badge" style="background:${katObj.warna}18; color:${katObj.warna};">${katObj.ikon} ${escapeHtml(ex.kategori)}</span>
+                            ${videoTag}
+                        </div>
+                        <h3>${escapeHtml(ex.nama_latihan)}</h3>
+                        <p class="vl-tujuan"><strong>Tujuan:</strong> ${escapeHtml(ex.tujuan_latihan)}</p>
+                        <div class="vl-meta">
+                            <div><strong>Alat:</strong> ${escapeHtml(ex.alat_latihan)}</div>
+                            <div><strong>Dosis:</strong> ${escapeHtml(ex.dosis_latihan)}</div>
+                        </div>
+                        <button type="button" class="vl-btn-detail" onclick="ProgramLatihanModule.openExerciseModal('${ex.id_latihan}')">
+                            Lihat 5 Atribut Lengkap &amp; Cara Melakukan &rarr;
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="pl-wrapper">
+                <div class="pl-header">
+                    <h2>Variasi Latihan Fisik Soft Tennis (6 Kategori Biomotor)</h2>
+                    <p>Katalog 13 variasi latihan fisik mencakup <strong>Kelincahan, Daya Tahan, Kecepatan, Fleksibilitas, Power, dan Kekuatan</strong> lengkap dengan 5 atribut panduan serta slot gambar &amp; video siap isi.</p>
+                </div>
+
+                <div class="vl-kat-bar">${katButtons}</div>
+
+                <div class="pl-filter-bar" style="margin-bottom: 1.25rem;">
+                    <div class="pl-filter-group">
+                        <label for="vlSearchInput">Cari Variasi Latihan Fisik</label>
+                        <input id="vlSearchInput" type="search" placeholder="Cari nama latihan, alat, atau tujuan..."
+                            value="${escapeHtml(state.varSearch)}"
+                            oninput="ProgramLatihanModule.updateVarSearch(this.value)">
+                    </div>
+                </div>
+
+                <div class="vl-grid">
+                    ${cardsHtml || '<div class="pl-empty">Tidak ada variasi latihan fisik yang cocok.</div>'}
+                </div>
+            </div>
+        `;
+
+        if (state.varSearch) {
+            const inp = document.getElementById('vlSearchInput');
+            if (inp && document.activeElement !== inp) {
+                inp.focus();
+                inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+        }
+    }
+
+    // ===================== MODAL 5 ATRIBUT LATIHAN FISIK =====================
+    function openExerciseModal(id) {
+        const ex = findExerciseById(id);
+        if (!ex) return;
+        const modal = document.getElementById('exerciseDetailModal');
+        const titleEl = document.getElementById('exerciseModalTitle');
+        const bodyEl = document.getElementById('exerciseModalBody');
+        if (!modal || !titleEl || !bodyEl) return;
+
+        const katObj = getKategori().find(k => k.id === ex.kategori) || { ikon: '🏋️', warna: '#1e3a8a' };
+
+        const imgBlock = ex.gambar_latihan
+            ? `<img src="${escapeHtml(ex.gambar_latihan)}" alt="${escapeHtml(ex.nama_latihan)}" style="width:100%; border-radius:10px; max-height:240px; object-fit:cover;">`
+            : `<div class="vl-modal-ph">
+                    <span style="font-size:2rem;">${katObj.ikon}</span>
+                    <strong>Placeholder Gambar Latihan</strong>
+                    <small>Isi <code>gambar_latihan</code> di <code>dataLatihanFisik.js</code> (ID: <code>${escapeHtml(ex.id_latihan)}</code>)</small>
+               </div>`;
+
+        const vidBlock = ex.video_latihan
+            ? `<video controls style="width:100%; border-radius:10px;" src="${escapeHtml(ex.video_latihan)}"></video>`
+            : `<div class="vl-modal-ph video">
+                    <span style="font-size:1.5rem;">&#127909;</span>
+                    <strong>Placeholder Video Peragaan</strong>
+                    <small>Isi <code>video_latihan</code> di <code>dataLatihanFisik.js</code> (ID: <code>${escapeHtml(ex.id_latihan)}</code>)</small>
+               </div>`;
+
+        titleEl.innerText = `Detail Latihan Fisik — ${ex.kategori}`;
+        bodyEl.innerHTML = `
+            <div class="vl-detail-stack">
+                <div class="vl-modal-media-grid">${imgBlock}${vidBlock}</div>
+
+                <div class="vl-attr-box">
+                    <span class="vl-attr-tag">1. Nama Latihan</span>
+                    <h4 style="margin:0; font-size:1.08rem;">${escapeHtml(ex.nama_latihan)}</h4>
+                </div>
+                <div class="vl-attr-box">
+                    <span class="vl-attr-tag">2. Tujuan Latihan</span>
+                    <p style="margin:0;">${escapeHtml(ex.tujuan_latihan)}</p>
+                </div>
+                <div class="vl-attr-box">
+                    <span class="vl-attr-tag">3. Alat &amp; Media Latihan</span>
+                    <p style="margin:0;">${escapeHtml(ex.alat_latihan)}</p>
+                </div>
+                <div class="vl-attr-box">
+                    <span class="vl-attr-tag">4. Gerak Latihan &amp; Dosis</span>
+                    <p style="margin:0;">${escapeHtml(ex.gerak_latihan)}</p>
+                    <div class="vl-dosis-pill">&#9201;&#65039; ${escapeHtml(ex.dosis_latihan)}</div>
+                </div>
+                <div class="vl-attr-box">
+                    <span class="vl-attr-tag">5. Cara Melakukan Latihan</span>
+                    <ol class="vl-steps-ol">
+                        ${(ex.cara_melakukan || []).map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+                    </ol>
+                </div>
+                <div style="font-size:0.78rem; color:#64748b;">Referensi: ${escapeHtml(ex.sumber)} &middot; ID: <code>${escapeHtml(ex.id_latihan)}</code></div>
+            </div>
+        `;
+        modal.classList.add('active');
+    }
+
+    function closeExerciseModal() {
+        const modal = document.getElementById('exerciseDetailModal');
+        if (modal) modal.classList.remove('active');
+    }
+
     const api = {
         init(containerId = 'program-latihan-root', options = {}) {
-            state.containerId = containerId;
+            state.programContainerId = containerId;
             if (options.defaultView) state.activeView = options.defaultView;
-            render();
+            renderProgram();
+        },
+        initVariasi(containerId = 'variasi-latihan-root') {
+            state.variasiContainerId = containerId;
+            renderVariasi();
         },
         setView(view) {
             state.activeView = view;
-            render();
+            renderProgram();
         },
         jumpToMonth(view, monthKey) {
             state.activeView = view;
             state.filterMonth = monthKey;
             state.filterWeek = 'all';
-            render();
+            renderProgram();
         },
         jumpToWeek(mingguKe) {
             state.activeView = 'harian';
             state.filterMonth = 'all';
             state.filterWeek = String(mingguKe);
-            render();
+            renderProgram();
         },
         updateFilter(key, value) {
             state[key] = value;
-            if (key === 'filterMonth') {
-                state.filterWeek = 'all';
-            }
-            render();
+            if (key === 'filterMonth') state.filterWeek = 'all';
+            renderProgram();
         },
         updateSearch(value) {
             state.searchQuery = value;
-            render();
+            renderProgram();
         },
         resetFilters() {
             state.filterMonth = 'all';
             state.filterWeek = 'all';
+            state.filterFase = 'all';
             state.filterDayType = 'all';
             state.searchQuery = '';
-            render();
-        }
+            renderProgram();
+        },
+        setVarKategori(k) {
+            state.varKategori = k;
+            renderVariasi();
+        },
+        updateVarSearch(v) {
+            state.varSearch = v;
+            renderVariasi();
+        },
+        renderExerciseChipsHtml,
+        openExerciseModal,
+        closeExerciseModal
     };
 
     global.ProgramLatihanModule = api;
 
     document.addEventListener('DOMContentLoaded', () => {
-        if (document.getElementById(state.containerId)) {
-            api.init(state.containerId);
+        if (document.getElementById(state.programContainerId)) {
+            api.init(state.programContainerId);
+        }
+        if (document.getElementById(state.variasiContainerId)) {
+            api.initVariasi(state.variasiContainerId);
         }
     });
 })(window);
