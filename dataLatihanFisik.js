@@ -31,8 +31,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_01.jpg',
         video_latihan: 'video/fisik_01.mp4',
-        sumber_video: 'YouTube - Coach Brian Lebo (@coachbrianlebo3493)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=omvckxoF9OI',
+        sumber_video: 'YouTube - Fitness Pain Free (@fitnesspainfree)',
+        url_video_sumber: 'https://www.youtube.com/shorts/zH3Ql01hEiw',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -51,8 +51,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_02.jpg',
         video_latihan: 'video/fisik_02.mp4',
-        sumber_video: 'YouTube - Top Tennis Training - Pro Tennis Lessons (@TopTennisTrainingOfficial)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=J1UhPl1UrYs',
+        sumber_video: 'YouTube - Coach Eric (@tenniswith_eric)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=m9kA362GP2k',
         sumber: 'Program Latihan Fisik Soft Tennis.md (#6)'
     },
 
@@ -73,8 +73,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_03.jpg',
         video_latihan: 'video/fisik_03.mp4',
-        sumber_video: 'YouTube - Well+Good (@Wellandgood)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=u3zgHI8QnqE',
+        sumber_video: 'YouTube - Born2Fit By El (@Born2FitByEl)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=KjKIqOcvoxQ',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -93,8 +93,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_04.jpg',
         video_latihan: 'video/fisik_04.mp4',
-        sumber_video: 'YouTube - Seconds Interval Timer (@SecondsIntervalTimer)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=WVXTMqpPkj0',
+        sumber_video: 'YouTube - win sports channel (@winsportschannel4192)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=d43yGdQciEc',
         sumber: 'Program Latihan Fisik Soft Tennis.md (#17) & Periodisasi'
     },
 
@@ -135,8 +135,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_06.jpg',
         video_latihan: 'video/fisik_06.mp4',
-        sumber_video: 'YouTube - Online Tennis Instruction (@OnlineTennisInstruction)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=D3yagun47-4',
+        sumber_video: 'YouTube - Vokasi Kepelatihan Olahraga Unesa (@VKOUNESA)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=8o9OKjQzsE8',
         sumber: 'program Fisil 1-1.docx (Hari 6 & 8 Feb)'
     },
 
@@ -177,8 +177,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_08.jpg',
         video_latihan: 'video/fisik_08.mp4',
-        sumber_video: 'YouTube - Momenta Chiropractic (@momentachiropractic)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=8UZT_SElGlc',
+        sumber_video: 'YouTube - Baptist Health (@baptisthealthsf)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=_cnBojK0UmE',
         sumber: 'latihan fisik.docx & Program Latihan Fisik Soft Tennis.md (#14 & Pendinginan)'
     },
 
@@ -199,8 +199,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_09.jpg',
         video_latihan: 'video/fisik_09.mp4',
-        sumber_video: 'YouTube - Muscle & Motion (@MuscleandMotion)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=862y57v-u5k',
+        sumber_video: 'YouTube - Champion Physical Therapy and Performance (@championptp)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=EXV9UhUMTiY',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -241,8 +241,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_11.jpg',
         video_latihan: 'video/fisik_11.mp4',
-        sumber_video: 'YouTube - Get Exercise Confident (@GetExerciseConfident)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=la0pLPq-3A8',
+        sumber_video: 'YouTube - Asosiasi Pelatih Kebugaran Indonesia (@apki_indonesia)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=wgLiEWDRdBE',
         sumber: 'latihan fisik.docx'
     },
     {
@@ -261,8 +261,8 @@ const dataLatihanFisik = [
         ],
         gambar_latihan: 'assets/fisik_12.jpg',
         video_latihan: 'video/fisik_12.mp4',
-        sumber_video: 'YouTube - Criticalbench (@Criticalbench)',
-        url_video_sumber: 'https://www.youtube.com/watch?v=2Aql4qSJ9YY',
+        sumber_video: 'YouTube - Asosiasi Pelatih Kebugaran Indonesia (@apki_indonesia)',
+        url_video_sumber: 'https://www.youtube.com/watch?v=yZEEy2Snxuc',
         sumber: 'latihan fisik.docx'
     },
     {
